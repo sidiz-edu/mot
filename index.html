@@ -3779,6 +3779,19 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
 
       <!-- view 1 : AS 접수 흐름 (Sankey-lite) -->
       <div id="cost-1">
+        <!-- 자사몰 AS 접수 건수 가져오는 방법 -->
+        <div class="note" style="margin-top:0;margin-bottom:16px">
+          <div class="note-ic">i</div>
+          <div class="note-body">
+            <div class="note-title">자사몰 AS 접수 건수 가져오는 방법</div>
+            <dl>
+              <dt>조회 위치</dt><dd><span class="src src-erp lead" title="ERP 홈페이지 의뢰 건수 (사용자 직접 입력)">ERP</span>ERP Korea → AS 요청접수/점검</dd>
+              <dt>조회 조건</dt><dd>시디즈 선택 · 접수구분 '홈페이지 의뢰' · 월별로 조회해 건수 확인</dd>
+              <dt>입력 위치</dt><dd>AS 현황 시트 '5. 컨택센터 용역료' 탭의 '5. AS접수 건 (자사몰)' 칸 → 이 화면의 'AS접수 (자사몰)'에 같은 값 반영</dd>
+              <dt>참고</dt><dd>ERP는 직접 조회해서 입력 <span class="mute">(자동 수집 대상 아님)</span> · 나머지 건수는 월별 '브랜드 용역료 청구 집계' 시트의 시디즈 행</dd>
+            </dl>
+          </div>
+        </div>
         <div class="sankey-wrap">
           <div class="card-head" style="margin-bottom: 8px">
             <div>
