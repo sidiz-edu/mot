@@ -7708,7 +7708,7 @@ function renderSankey(mi) {
 
   // 서브타이틀 업데이트
   const subEl = document.getElementById('sankey-card-sub');
-  if (subEl) subEl.textContent = (sc ? `${sc.sub} · 흐름 두께는 건수 비율` : `${cd.months[mi]} 기준 · 흐름 두께는 건수 비율`) + ' · 인입 채널 %는 4개 채널 합 대비';
+  if (subEl) subEl.textContent = (sc ? `${sc.sub} · 흐름 두께는 건수 비율` : `${cd.months[mi]} 기준 · 흐름 두께는 건수 비율`) + ' · %는 각 열의 합계 대비';
 
   // Columns: 채널(인입) → 시스템 → 처리 결과
   const W = 1320, H = 580, PAD = 24, COL_W = 160, NODE_W = 14;
@@ -7959,7 +7959,8 @@ function renderSankey(mi) {
         svg += `<text class="sankey-node-label" x="${lx}" y="${n.mid - 2}" text-anchor="${anchor}" dominant-baseline="middle">${n.label}</text>`;
         const vol = (n.vol != null) ? n.vol : (sysTotals[n.id] || outTotals[n.id] || 0);
         // 인입 채널 비율 = 그 채널 건수 ÷ 인입 채널 4개 합
-        const share = (colKey === 'ch' && totalCh) ? `<tspan font-size="12.5" fill="var(--ink)" font-weight="700"> · ${(vol / totalCh * 100).toFixed(1)}%</tspan>` : '';
+        const shareT = colKey === 'ch' ? totalCh : colKey === 'out' ? totalOut : 0;   // 인입 = 4개 채널 합, 결과 = 최종 결과 합 대비
+        const share = shareT ? `<tspan font-size="12.5" fill="var(--ink)" font-weight="700"> · ${(vol / shareT * 100).toFixed(1)}%</tspan>` : '';
         if (n.costPer) {
           svg += `<text x="${lx}" y="${n.mid+14}" text-anchor="${anchor}" dominant-baseline="middle" font-family="'Pretendard Variable',Pretendard,system-ui,sans-serif" font-variant-numeric="tabular-nums"><tspan font-size="12.5" fill="var(--ink-2)">${vol.toLocaleString()}건</tspan>${share}<tspan font-size="10" fill="var(--accent)" font-weight="500"> (${n.costPer})</tspan></text>`;
         } else {
@@ -7985,7 +7986,7 @@ function renderSankey(mi) {
     svg += `<line x1="${bx+8}" y1="${ay1}" x2="${bx+8}" y2="${ay2}" stroke="${INK3}" stroke-width="1.5" />`;
     svg += `<line x1="${bx}" y1="${ay2}" x2="${bx+8}" y2="${ay2}" stroke="${INK3}" stroke-width="1.5" />`;
     svg += `<text class="sankey-group-label" x="${bx+16}" y="${amid - 6}" text-anchor="start" dominant-baseline="middle">AS 접수 등록</text>`;
-    svg += `<text class="sankey-node-sub" x="${bx+16}" y="${amid + 10}" text-anchor="start" dominant-baseline="middle">${(recvRest + recvJas).toLocaleString()}건</text>`;
+    svg += `<text class="sankey-node-sub" x="${bx+16}" y="${amid + 10}" text-anchor="start" dominant-baseline="middle">${(recvRest + recvJas).toLocaleString()}건${totalOut ? `<tspan fill="var(--ink)" font-weight="700"> · ${((recvRest + recvJas) / totalOut * 100).toFixed(1)}%</tspan>` : ''}</text>`;
   }
 
   svg += '</svg>';
