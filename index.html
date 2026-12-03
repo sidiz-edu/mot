@@ -7690,7 +7690,7 @@ function renderSankey(mi) {
 
   // 서브타이틀 업데이트
   const subEl = document.getElementById('sankey-card-sub');
-  if (subEl) subEl.textContent = sc ? `${sc.sub} · 흐름 두께는 건수 비율` : `${cd.months[mi]} 기준 · 흐름 두께는 건수 비율`;
+  if (subEl) subEl.textContent = (sc ? `${sc.sub} · 흐름 두께는 건수 비율` : `${cd.months[mi]} 기준 · 흐름 두께는 건수 비율`) + ' · 인입 채널 %는 4개 채널 합 대비';
 
   // Columns: 채널(인입) → 시스템 → 처리 결과
   const W = 1320, H = 580, PAD = 24, COL_W = 160, NODE_W = 14;
@@ -7931,10 +7931,12 @@ function renderSankey(mi) {
         const lx = anchor === 'end' ? x - 10 : x + NODE_W + 10;
         svg += `<text class="sankey-node-label" x="${lx}" y="${n.mid - 2}" text-anchor="${anchor}" dominant-baseline="middle">${n.label}</text>`;
         const vol = (n.vol != null) ? n.vol : (sysTotals[n.id] || outTotals[n.id] || 0);
+        // 인입 채널 비율 = 그 채널 건수 ÷ 인입 채널 4개 합
+        const share = (colKey === 'ch' && totalCh) ? `<tspan font-size="12.5" fill="var(--ink)" font-weight="700"> · ${(vol / totalCh * 100).toFixed(1)}%</tspan>` : '';
         if (n.costPer) {
-          svg += `<text x="${lx}" y="${n.mid+14}" text-anchor="${anchor}" dominant-baseline="middle" font-family="'Pretendard Variable',Pretendard,system-ui,sans-serif" font-variant-numeric="tabular-nums"><tspan font-size="12.5" fill="var(--ink-2)">${vol.toLocaleString()}건</tspan><tspan font-size="10" fill="var(--accent)" font-weight="500"> (${n.costPer})</tspan></text>`;
+          svg += `<text x="${lx}" y="${n.mid+14}" text-anchor="${anchor}" dominant-baseline="middle" font-family="'Pretendard Variable',Pretendard,system-ui,sans-serif" font-variant-numeric="tabular-nums"><tspan font-size="12.5" fill="var(--ink-2)">${vol.toLocaleString()}건</tspan>${share}<tspan font-size="10" fill="var(--accent)" font-weight="500"> (${n.costPer})</tspan></text>`;
         } else {
-          svg += `<text class="sankey-node-sub" x="${lx}" y="${n.mid+14}" text-anchor="${anchor}" dominant-baseline="middle">${vol.toLocaleString()}건</text>`;
+          svg += `<text class="sankey-node-sub" x="${lx}" y="${n.mid+14}" text-anchor="${anchor}" dominant-baseline="middle">${vol.toLocaleString()}건${share}</text>`;
         }
       }
     });
