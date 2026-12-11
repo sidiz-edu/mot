@@ -421,6 +421,9 @@ html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --a
 .asr-new-tbl td small { display:block; color: var(--ink-3); font-size: 10.5px; }
 .asr-new-tbl td.asr-hd small { display:inline; margin-left:6px; }
 .asr-new-tbl tr.asr-sum td { font-weight: 600; border-top: 1px solid var(--border); }
+.asr-tbl tr.asr-new-head td { color: var(--asr-new); font-weight: 700; font-size: 11.5px; padding-top: 12px; border-top: 1px solid var(--border); }
+.asr-tbl tr.asr-new-row td.asr-hd { padding-left: 16px; }
+.asr-tbl tr.asr-new-sum td { font-weight: 600; }
 .asr-seg .seg-btn { padding: 5px 12px; font-size: 12px; }
 .asr-months { display: flex; flex-wrap: wrap; gap: 4px; }
 .asr-months .seg-btn { border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px; font-size: 12px; background: var(--surface); }
@@ -6667,7 +6670,8 @@ function renderAsDaily() {
 }
 
 // ---- 12월 새 증상 선택지 ----
-const ASR_NEW_FROM = '11/30';   // 새 선택지가 처음 보인 주 (12/3 화면 반영)
+const ASR_NEW_FROM = '11/30';
+const ASR_NEW_MONTH = 'M12';   // 새 선택지가 처음 있는 달 (그 전 달은 '—')   // 새 선택지가 처음 보인 주 (12/3 화면 반영)
 const ASR_NEW_PART = {          // ERP 공통코드 등록안의 상위 부위
   '꺾인 채 고정·각도 조절 안 됨': '헤드레스트', '흔들림·고정 안 됨(밀림)': '팔걸이·암패드',
   '틸팅 고정 안 됨·뒤로 밀림': '등판·틸팅', '틸트 레버·강도 조절 안 됨': '등판·틸팅', '메쉬 찢어짐·늘어짐': '등판·틸팅 / 좌판',
@@ -6815,19 +6819,26 @@ function renderAsrTable(dim) {
     const SHOW = src === 'erp' ? cats.length : 10;
     const allTot = M.total.reduce((a, b) => a + b, 0);
     const colTot = cats.map((_, j) => mm.reduce((s, r) => s + r[j], 0));
-    const rows = cats.slice(0, SHOW).map((c, j) => ({ c, v: mm.map(r => r[j]), all: colTot[j], unk: c === '미분류' }));
-    if (cats.length > SHOW) {
-      const rest = cats.slice(SHOW);
-      rows.push({ c: `그 외 ${rest.length}개`, title: rest.join(', '), v: mm.map(r => r.slice(SHOW).reduce((a, b) => a + b, 0)), all: colTot.slice(SHOW).reduce((a, b) => a + b, 0) });
+    const NEW = src === 'web' && dim === 'issue' ? asrNewIdx() : [];   // 12월 신규 선택지는 '그 외'에서 빼서 따로
+    const topIdx = cats.map((_, j) => j).filter(j => !NEW.includes(j)).slice(0, SHOW);
+    const restIdx = cats.map((_, j) => j).filter(j => !NEW.includes(j) && !topIdx.includes(j));
+    const rows = topIdx.map(j => ({ c: cats[j], v: mm.map(r => r[j]), all: colTot[j], unk: cats[j] === '미분류' }));
+    if (restIdx.length) {
+      rows.push({ c: `그 외 ${restIdx.length}개`, title: restIdx.map(j => cats[j]).join(', '), v: mm.map(r => restIdx.reduce((s, j) => s + r[j], 0)), all: restIdx.reduce((s, j) => s + colTot[j], 0) });
     }
-    const maxShare = Math.max(...rows.filter(r => !r.unk).flatMap(r => r.v.map((n, i) => n / M.total[i])));
+    if (NEW.length) {
+      rows.push({ head: `신규 선택지 ${NEW.length}개 (12월~)` });
+      NEW.slice().sort((a, b) => colTot[b] - colTot[a]).forEach(j => rows.push({ c: cats[j], v: mm.map(r => r[j]), all: colTot[j], isNew: true, title: ASR_NEW_PART[cats[j]] ? `상위 부위: ${ASR_NEW_PART[cats[j]]}` : '' }));
+      rows.push({ c: '신규 선택지 합계', v: mm.map(r => NEW.reduce((s, j) => s + r[j], 0)), all: NEW.reduce((s, j) => s + colTot[j], 0), isNew: true, sum: true });
+    }
+    const maxShare = Math.max(...rows.filter(r => !r.unk && !r.head && !r.sum).flatMap(r => r.v.map((n, i) => n / M.total[i])));
     const cell = (n, d, unk) => {
       const s = d ? n / d : 0;
       return `<td${unk ? '' : ` style="background:${hexToRgba(tint, (s / maxShare * 0.28).toFixed(3))}"`}>${(s * 100).toFixed(1)}%<small>${n.toLocaleString()}건</small></td>`;
     };
     const totLabel = src === 'erp' ? 'ERP AS' : '신청 완료';
     tb.innerHTML = `<thead><tr><th style="text-align:left">${dim === 'part' ? '부위' : '증상'}</th>${M.labels.map(l => `<th>${l}</th>`).join('')}<th>전체</th></tr></thead><tbody>`
-      + rows.map(r => `<tr${r.unk ? ' class="asr-unk"' : ''}><td class="asr-hd"${r.title ? ` title="${r.title}"` : r.unk ? ' title="조치요구내역 문장에서 부위·증상 단어를 찾지 못한 건"' : ''}>${r.c}</td>${r.v.map((n, i) => cell(n, M.total[i], r.unk)).join('')}${cell(r.all, allTot, r.unk)}</tr>`).join('')
+      + rows.map(r => r.head ? `<tr class="asr-new-head"><td class="asr-hd" style="color:var(--asr-new);font-weight:700" colspan="${M.labels.length + 2}">${r.head}</td></tr>` : `<tr${r.unk ? ' class="asr-unk"' : r.sum ? ' class="asr-new-sum"' : r.isNew ? ' class="asr-new-row"' : ''}><td class="asr-hd"${r.title ? ` title="${r.title}"` : r.unk ? ' title="조치요구내역 문장에서 부위·증상 단어를 찾지 못한 건"' : ''}>${r.c}</td>${r.v.map((n, i) => r.isNew && M.keys[i] < ASR_NEW_MONTH ? '<td style="color:var(--ink-4)">—</td>' : cell(n, M.total[i], r.unk || r.sum)).join('')}${cell(r.all, allTot, r.unk || r.sum)}</tr>`).join('')
       + `<tr><td class="asr-hd">${totLabel}</td>${M.total.map(n => `<td>${n.toLocaleString()}건</td>`).join('')}<td>${allTot.toLocaleString()}건</td></tr></tbody>`;
   }
   const word = dim === 'part' ? '부위' : '증상';
