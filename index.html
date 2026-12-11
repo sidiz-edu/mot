@@ -2699,7 +2699,7 @@ table.t               { font-size: 14px; }
               <div class="jny-m-val">112<span class="jny-m-u">건/주</span></div>
             </div>
             <div class="jny-metric">
-              <div class="jny-m-label">버튼 클릭률 (1→2)</div>
+              <div class="jny-m-label">'신청하기' 클릭률 (1→2)</div>
               <div class="jny-m-val">29.5<span class="jny-m-u">%</span></div>
             </div>
             <div class="jny-metric">
@@ -3652,7 +3652,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">AS 신청페이지 일별 전환율<span class="src src-looker" title="Looker Studio 일별 표 (메인 조회·버튼 클릭·신청 완료·이지리페어 클릭)">Looker</span></div>
-              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · 클릭률·완료율은 메인 조회 대비, 이지리페어는 버튼 클릭 대비 · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
+              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
             </div>
             <span class="tag up">목표 ↑</span>
           </div>
@@ -3741,7 +3741,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
             <dt>단계별 이탈</dt><dd><span class="src src-looker lead" title="Looker Studio · SIDIZ Performance Dashboard › WARRANTY &amp; AS &amp; FAQ (웹 행동 로그)">Looker</span>주별 = AS 현황 시트 3번 탭(월~일), 월별·10/28 전후 = Looker 기간별 조회(12/10까지, 날짜로 정확히 나눔) · 이탈 = 앞 단계 수 − 다음 단계 수 · 이탈률 = 이탈 ÷ 앞 단계 수 · 버튼 클릭 → 제품 선택 사이에는 로그인 화면 포함 · 개선 전 = 직전 10/1~10/27 또는 전체 3/16~10/27, 개선 후 = 10/28~12/10 · 4~5월은 '신청 완료'가 '고객 정보 입력'보다 적게 잡힘</dd>
             <dt>Looker vs ERP</dt><dd><span class="src src-looker lead" title="Looker Studio AS Funnel 스코어카드">Looker</span>웹 신청 완료·고객 정보 입력(월별 기간 조회)과 <span class="src src-erp lead" title="ERP 홈페이지 의뢰 건수">ERP</span>홈페이지 의뢰 건수(컨택센터 용역료 탭 'AS접수 (자사몰)')를 월별로 비교 · 신청 사유·제품은 같은 뜻끼리 묶어 3~11월 비중 비교 (웹 '기타'·ERP '미분류' 제외)</dd>
             <dt>참고</dt><dd>같은 'AS 신청'이라도 <span class="src src-looker lead" title="Looker Studio · SIDIZ Performance Dashboard › WARRANTY &amp; AS &amp; FAQ (웹 행동 로그)">Looker</span>웹에서 신청 완료한 수와 <span class="src src-erp lead" title="ERP 홈페이지 의뢰 건수 (사용자 직접 입력)">ERP</span>홈페이지 의뢰로 접수된 수(컨택센터 용역료 탭 '자사몰 AS 접수')는 집계 기준이 달라 숫자가 다를 수 있음</dd>
-            <dt>일별 전환율</dt><dd><span class="src src-looker lead" title="Looker Studio · SIDIZ Performance Dashboard › WARRANTY &amp; AS &amp; FAQ (웹 행동 로그)">Looker</span>Looker Studio 일별 표(3/16~) · 버튼 클릭률 = 버튼 클릭 ÷ 메인 조회, 신청 완료율 = 신청 완료 ÷ 메인 조회, 이지리페어 클릭률 = 정품등록 리스트 내 이지리페어 클릭 ÷ 버튼 클릭 (Looker Studio 일별) · 개선 전후 값은 기간 합계 기준 (개선 전 10/1~10/27, 개선 후 10/28~)</dd>
+            <dt>일별 전환율</dt><dd><span class="src src-looker lead" title="Looker Studio · SIDIZ Performance Dashboard › WARRANTY &amp; AS &amp; FAQ (웹 행동 로그)">Looker</span>Looker Studio 일별 표(3/16~) · AS 신청페이지 내 '신청하기' 클릭률 = '신청하기' 버튼 클릭 ÷ 메인 조회, 신청 완료율 = 신청 완료 ÷ 메인 조회, 이지리페어 클릭률 = 정품등록 리스트 내 이지리페어 클릭 ÷ '신청하기' 클릭 (Looker Studio 일별) · 개선 전후 값은 기간 합계 기준 (개선 전 10/1~10/27, 개선 후 10/28~)</dd>
           </dl>
         </div>
       </div>
@@ -6595,7 +6595,7 @@ function renderAsDaily() {
     </div>`;
   };
   const box = document.getElementById('asd-stats');
-  if (box) box.innerHTML = stat('버튼 클릭률', COLORS.accent, A.click) + stat('신청 완료율', COLORS.pos, A.done)
+  if (box) box.innerHTML = stat("AS 신청페이지 내 '신청하기' 클릭률", COLORS.accent, A.click) + stat('신청 완료율', COLORS.pos, A.done)
     + (A.easy ? stat('이지리페어 클릭률', COLORS.warn, A.easy, A.click) : '');
 
   const el = document.getElementById('c_as_daily');
@@ -6636,7 +6636,7 @@ function renderAsDaily() {
     borderColor: color, backgroundColor: 'transparent', fill: false,
     tension: 0.35, borderWidth: 3, pointRadius: 0, pointHoverRadius: 0,
   });
-  const series = [['버튼 클릭률', clickR, COLORS.accent, A.click, A.view], ['신청 완료율', doneR, COLORS.pos, A.done, A.view]]
+  const series = [["'신청하기' 클릭률", clickR, COLORS.accent, A.click, A.view], ['신청 완료율', doneR, COLORS.pos, A.done, A.view]]
     .concat(A.easy ? [['이지리페어 클릭률', easyR, COLORS.warn, A.easy, A.click]] : []);
   const datasets = series.map(([lb, d, c, n, den]) => ds(lb, d, c, n, roll(n, den)))
     .concat(series.map(([lb, , c, n, den]) => tr(lb, roll(n, den), c)));
@@ -6977,7 +6977,7 @@ document.addEventListener('click', e => {
 const FD_KEYS = ['main', 'click', 'pick', 'sym', 'info', 'done'];
 const FD_STEPS = [
   { k: 'main',  name: 'AS 메인 페이지 조회', sub: 'AS 신청 페이지 방문',   color: '#003EFF' },
-  { k: 'click', name: 'AS 신청 버튼 클릭', sub: '메인 조회 대비 클릭률', color: '#0033CC' },
+  { k: 'click', name: "'신청하기' 클릭", sub: '메인 조회 대비 클릭률', color: '#0033CC' },
   { k: 'pick',  name: '제품 선택',         sub: '로그인 포함',            color: '#1A4FD8' },
   { k: 'sym',   name: '증상 입력',         sub: '부위·증상·사진',         color: '#3D72D7' },
   { k: 'info',  name: '고객 정보 입력',     sub: '이 기간은 완료와 수가 다름', color: '#6B9FE8' },
@@ -7034,7 +7034,7 @@ function renderFunnelDrop() {
       : `<span class="fd-lab">개선 전 기준</span><button class="seg-btn${base === 'b4' ? ' active' : ''}" type="button" data-base="b4">직전 ${C.before4.range} · ${C.before4.days}일</button><button class="seg-btn${base === 'all' ? ' active' : ''}" type="button" data-base="all">개선 전 전체 ${C.beforeAll.range} · ${C.beforeAll.days}일</button><span class="fd-lab" style="margin-left:10px">개선 후 ${C.after.range} · ${C.after.days}일</span>`;
 
   // 요약 줄
-  const line = (o, lab) => `<span class="fd-period">${lab}</span>메인 조회 <b>${fmt(o.main)}</b><span class="fd-arr">→</span>버튼 클릭 <b>${fmt(o.click)}</b> <span class="fd-dim">(${(o.click / o.main * 100).toFixed(1)}%)</span><span class="fd-arr">→</span>신청 완료 <b>${fmt(o.done)}</b><span class="fd-sep"></span>클릭 대비 완료 <b>${(o.done / o.click * 100).toFixed(1)}%</b><span class="fd-sep"></span>메인 조회 대비 완료 <b>${(o.done / o.main * 100).toFixed(1)}%</b>`;
+  const line = (o, lab) => `<span class="fd-period">${lab}</span>메인 조회 <b>${fmt(o.main)}</b><span class="fd-arr">→</span>'신청하기' 클릭 <b>${fmt(o.click)}</b> <span class="fd-dim">(${(o.click / o.main * 100).toFixed(1)}%)</span><span class="fd-arr">→</span>신청 완료 <b>${fmt(o.done)}</b><span class="fd-sep"></span>클릭 대비 완료 <b>${(o.done / o.click * 100).toFixed(1)}%</b><span class="fd-sep"></span>메인 조회 대비 완료 <b>${(o.done / o.main * 100).toFixed(1)}%</b>`;
   const top = document.getElementById('fd-top');
   if (top) top.innerHTML = g === 'cmp'
     ? `<div class="fd-top-row">${line(prev, `${prev.label} ${prev.range}`)}</div><div class="fd-top-row">${line(cur, `개선 후 ${cur.range}`)}</div>`
@@ -7106,7 +7106,7 @@ function renderFunnelDrop() {
   const rowsT = g === 'week' && !window.__fdAll ? rowsAll.slice(-12) : rowsAll;
   const COLS = [
     { h: '메인 조회', v: o => fmt(o.main) },
-    { h: '버튼 클릭률', r: o => o.click / o.main * 100, up: true },
+    { h: "'신청하기' 클릭률", r: o => o.click / o.main * 100, up: true },
     { h: '로그인·제품 선택 이탈', r: o => (o.click - o.pick) / o.click * 100 },
     { h: '증상 입력 이탈', r: o => (o.pick - o.sym) / o.pick * 100 },
     { h: '고객 정보 이탈', r: o => (o.sym - o.info) / o.sym * 100 },
@@ -7143,7 +7143,7 @@ function renderFunnelDrop() {
   const hi = [1, 2, 3].reduce((m, i) => dr(BA, i) > dr(BA, m) ? i : m, 1);
   const ins = document.getElementById('fd-insight');
   if (ins) ins.innerHTML = `
-    <div class="fd-ins"><span class="k">개선 후 클릭은 늘었지만 (하루 평균 · ${B4.range} vs ${AF.range})</span>버튼 클릭 <b>${cb.toFixed(0)} → ${ca.toFixed(0)}건</b> (${sg(gr(ca, cb))}) · 제품 선택까지 간 수 <b>${pb.toFixed(0)} → ${pa.toFixed(0)}건</b> (${sg(gr(pa, pb))})${story}</div>
+    <div class="fd-ins"><span class="k">개선 후 클릭은 늘었지만 (하루 평균 · ${B4.range} vs ${AF.range})</span>'신청하기' 클릭 <b>${cb.toFixed(0)} → ${ca.toFixed(0)}건</b> (${sg(gr(ca, cb))}) · 제품 선택까지 간 수 <b>${pb.toFixed(0)} → ${pa.toFixed(0)}건</b> (${sg(gr(pa, pb))})${story}</div>
     <div class="fd-ins"><span class="k">꾸준히 가장 많이 빠지는 화면</span><b>${S4[hi].name}</b> — 개선 전 전체 ${dr(BA, hi).toFixed(1)}% · 직전 ${dr(B4, hi).toFixed(1)}% · 개선 후 ${dr(AF, hi).toFixed(1)}% · 증상 선택지 개선 효과를 볼 기준</div>`;
   const ft = document.getElementById('fd-foot');
   if (ft) ft.textContent = `주별 = AS 현황 시트 3번 탭(월~일) · 월별·10/28 전후 = Looker 기간별 조회(${P.asOf}까지, 날짜로 정확히 나눔) · 3월은 3/16 개설일부터, ${P.months.labels.slice(-1)[0].replace('*', '')}은 ${P.asOf}까지 · 4~5월은 '신청 완료'가 '고객 정보 입력'보다 적게 잡혀 두 단계를 나눠 보여 줌`;
