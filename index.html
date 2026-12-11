@@ -3645,7 +3645,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">주별 정품등록 건수<span class="src src-looker" title="Looker Studio 정품등록 완료 · 주별(월~일)">Looker</span></div>
-              <div class="card-sub">정품등록 완료 건수</div>
+              <div class="card-sub">정품등록 완료 건수 · 노란 음영 = 정품등록 카드 시범운영 (서울·경인, 시공기사님 전달, 9/16~10월 중순 · 10,000장)</div>
             </div>
             <span class="tag accent">정품등록</span>
           </div>
@@ -7285,6 +7285,47 @@ function renderCmpCount() {
     + (early.length ? ` · 4~5월은 Looker '신청 완료'가 ERP보다 ${Math.min(...early).toFixed(0)}~${Math.max(...early).toFixed(0)}% 적음 (완료 이벤트가 덜 잡힌 것으로 보임)` : '');
 }
 
+
+// ---- 주별 정품등록 건수: 정품등록 카드 시범운영 기간 표시 ----
+const PROD_REG_EVENTS = [
+  { from: [9, 16], to: [10, 15], label: '정품등록 카드 시범운영 (서울·경인 · 9/16~10월 중순)' },   // 노정빈 '정품등록 카드 서울·경인 시범운영 리뷰'
+];
+function prodRegMarks() {
+  const P = DATA.funnel.periods;
+  const md = (m, d) => m * 100 + d;
+  // 주 라벨('9.14~9.20', '5. 4. - 5. 10.' 등)에서 시작·끝 날짜
+  const span = P.map(p => { const n = (p.match(/\d+/g) || []).map(Number); return n.length >= 4 ? [md(n[0], n[1]), md(n[2], n[3])] : null; });
+  const marks = PROD_REG_EVENTS.map(e => {
+    const a = md(...e.from), b = md(...e.to);
+    const idx = span.map((s, i) => s && s[0] <= b && s[1] >= a ? i : -1).filter(i => i >= 0);
+    return idx.length ? { i0: idx[0], i1: idx[idx.length - 1], label: e.label } : null;
+  }).filter(Boolean);
+  return marks;
+}
+Chart.register({
+    id: 'prodRegMark',
+    beforeDatasetsDraw(c) {
+      if (c.canvas.id !== 'c_product_reg') return;
+      const marks = prodRegMarks();
+      if (!marks.length) return;
+      const { ctx, chartArea: a, scales: { x } } = c;
+      const half = (x.getPixelForValue(1) - x.getPixelForValue(0)) / 2;
+      ctx.save();
+      marks.forEach(m => {
+        const x0 = x.getPixelForValue(m.i0) - half, x1 = x.getPixelForValue(m.i1) + half;
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)'; ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.7)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+        [x0, x1].forEach(px => { ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); });
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#b45309'; ctx.font = '700 10.5px Pretendard Variable, Pretendard, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('정품등록 카드', (x0 + x1) / 2, a.top + 2);
+        ctx.font = '600 9.5px Pretendard Variable, Pretendard, sans-serif';
+        ctx.fillText('시범운영', (x0 + x1) / 2, a.top + 15);
+      });
+      ctx.restore();
+    }
+});
 
 // ---- Section 2 charts ----
 function renderSec2() {
