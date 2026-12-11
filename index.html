@@ -409,7 +409,7 @@ button { font-family: inherit; cursor: pointer; }
 .chart-box.h-160 { height: 160px; }
 .chart-box.h-130 { height: 130px; }
 .chart-box.h-280 { height: 280px; }
-.asd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 8px; }
+.asd-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 8px; }
 .asd-stat { padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
 .asd-k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-3); }
 .asd-k i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -3640,7 +3640,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
         </div>
       </div>
 
-      <div class="grid-2 mt-16">
+      <div class="grid-2 mt-16" style="grid-template-columns: 1fr">
         <div class="card">
           <div class="card-head">
             <div>
@@ -3651,18 +3651,18 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           </div>
           <div class="chart-box"><canvas id="c_product_reg"></canvas></div>
         </div>
-        <div class="card">
+        <div class="card" style="grid-column: 1 / -1">
           <div class="card-head">
             <div>
               <div class="card-title">AS 신청페이지 일별 전환율<span class="src src-looker" title="Looker Studio 일별 표 (메인 조회·버튼 클릭·신청 완료·이지리페어 클릭)">Looker</span></div>
-              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 아래 그래프 = 메인 조회 수 · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
+              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 아래 그래프 = 메인 조회 수 · 빨간 세로줄 = 주말(토·일) · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
             </div>
             <span class="tag up">목표 ↑</span>
           </div>
           <div class="asd-stats" id="asd-stats"></div>
-          <div class="chart-box h-180"><canvas id="c_as_daily"></canvas></div>
+          <div class="chart-box h-280"><canvas id="c_as_daily"></canvas></div>
           <div class="asd-sub-title">AS 신청페이지 메인 조회 수 <span>막대 = 일별 · 선 = 7일 평균 · 숫자 = 매달 1일·마지막 날의 7일 평균</span></div>
-          <div class="chart-box h-130"><canvas id="c_as_daily_view"></canvas></div>
+          <div class="chart-box h-180"><canvas id="c_as_daily_view"></canvas></div>
         </div>
       </div>
 
@@ -6616,8 +6616,15 @@ function renderAsDaily() {
   if (!el) return;
   const ctx = el.getContext('2d');
   const evs = A.events.map(e => ({ i: A.dates.indexOf(e.date), date: e.date, label: e.label })).filter(e => e.i >= 0);
+  const wkend = A.dates.map((d, i) => { const [m, dd] = d.split('/').map(Number); const w = new Date(2026, m - 1, dd).getDay(); return w === 0 || w === 6 ? i : -1; }).filter(i => i >= 0);
+  const drawWeekend = (c, a, x) => {          // 주말(토·일) = 옅은 빨간 세로줄
+    c.save(); c.strokeStyle = 'rgba(220, 38, 38, 0.22)'; c.lineWidth = 1;
+    wkend.forEach(i => { const px = x.getPixelForValue(i); c.beginPath(); c.moveTo(px, a.top); c.lineTo(px, a.bottom); c.stroke(); });
+    c.restore();
+  };
   const markers = {
     id: 'asdMarkers',
+    beforeDatasetsDraw(chart) { drawWeekend(chart.ctx, chart.chartArea, chart.scales.x); },
     afterDatasetsDraw(chart) {
       const { ctx: c, chartArea: a, scales: { x } } = chart;
       c.save();
@@ -6674,7 +6681,7 @@ function renderAsDaily() {
           callbacks: {
             title: items => {
               const i = items[0].dataIndex, e = evs.find(v => v.i === i);
-              return `${A.dates[i]} · 메인 조회 ${A.view[i].toLocaleString()}회 (7일 평균 ${viewRoll[i].toLocaleString()}회)` + (e ? `\n▶ ${e.label}` : '');
+              return `${A.dates[i]}(${'일월화수목금토'[new Date(2026, +A.dates[i].split('/')[0] - 1, +A.dates[i].split('/')[1]).getDay()]}) · 메인 조회 ${A.view[i].toLocaleString()}회 (7일 평균 ${viewRoll[i].toLocaleString()}회)` + (e ? `\n▶ ${e.label}` : '');
             },
             label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '-' : c.parsed.y.toFixed(1) + '%'} (${c.dataset._num[c.dataIndex]}건)` + (c.dataset._trend ? ` · 7일 평균 ${c.dataset._trend[c.dataIndex]}%` : '')
           }
@@ -6693,6 +6700,7 @@ function renderAsDaily() {
     vs.x.ticks.maxRotation = 0; vs.x.ticks.autoSkip = true; vs.x.ticks.maxTicksLimit = dense ? 10 : 8;
     const lab = {
       id: 'asdViewLabels',
+      beforeDatasetsDraw(chart) { drawWeekend(chart.ctx, chart.chartArea, chart.scales.x); },
       afterDatasetsDraw(chart) {
         const { ctx: c, chartArea: a, scales: { x, y } } = chart;
         c.save();
