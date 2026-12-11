@@ -3652,12 +3652,12 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">AS 신청페이지 일별 전환율<span class="src src-looker" title="Looker Studio 일별 표 (메인 조회·버튼 클릭·신청 완료·이지리페어 클릭)">Looker</span></div>
-              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
+              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 회색 막대 = 메인 조회 수(오른쪽 축) · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
             </div>
             <span class="tag up">목표 ↑</span>
           </div>
           <div class="asd-stats" id="asd-stats"></div>
-          <div class="chart-box h-180"><canvas id="c_as_daily"></canvas></div>
+          <div class="chart-box h-220"><canvas id="c_as_daily"></canvas></div>
         </div>
       </div>
 
@@ -6594,8 +6594,17 @@ function renderAsDaily() {
       <div class="asd-d"><b style="color:${d >= 0 ? 'var(--pos)' : 'var(--neg)'}">${d >= 0 ? '▲' : '▼'}${Math.abs(d).toFixed(1)}%p</b> · 개선 전 ${before.toFixed(1)}%</div>
     </div>`;
   };
+  const statView = () => {
+    const avg = (s, e) => sum(A.view, s, e) / Math.max(1, e - s);
+    const before = avg(from, cut), after = avg(cut, A.dates.length), d = (after / before - 1) * 100, col = COLORS.ink2;
+    return `<div class="asd-stat">
+      <div class="asd-k"><i style="background:${hexToRgba(COLORS.ink, 0.25)}"></i>AS 신청페이지 메인 조회 <span style="color:var(--ink-3);font-weight:500">하루 평균</span></div>
+      <div class="asd-v" style="color:${col}">${Math.round(after).toLocaleString()}회</div>
+      <div class="asd-d"><b style="color:${d >= 0 ? 'var(--pos)' : 'var(--neg)'}">${d >= 0 ? '▲' : '▼'}${Math.abs(d).toFixed(1)}%</b> · 개선 전 ${Math.round(before).toLocaleString()}회</div>
+    </div>`;
+  };
   const box = document.getElementById('asd-stats');
-  if (box) box.innerHTML = stat("AS 신청페이지 내 '신청하기' 클릭률", COLORS.accent, A.click) + stat('신청 완료율', COLORS.pos, A.done)
+  if (box) box.innerHTML = statView() + stat("AS 신청페이지 내 '신청하기' 클릭률", COLORS.accent, A.click) + stat('신청 완료율', COLORS.pos, A.done)
     + (A.easy ? stat('이지리페어 클릭률', COLORS.warn, A.easy, A.click) : '');
 
   const el = document.getElementById('c_as_daily');
@@ -6639,9 +6648,14 @@ function renderAsDaily() {
   const series = [["'신청하기' 클릭률", clickR, COLORS.accent, A.click, A.view], ['신청 완료율', doneR, COLORS.pos, A.done, A.view]]
     .concat(A.easy ? [['이지리페어 클릭률', easyR, COLORS.warn, A.easy, A.click]] : []);
   const datasets = series.map(([lb, d, c, n, den]) => ds(lb, d, c, n, roll(n, den)))
-    .concat(series.map(([lb, , c, n, den]) => tr(lb, roll(n, den), c)));
+    .concat(series.map(([lb, , c, n, den]) => tr(lb, roll(n, den), c)))
+    .concat([{ type: 'bar', label: '메인 조회', data: A.view, yAxisID: 'yv', _isView: true, order: 10,
+      backgroundColor: hexToRgba(COLORS.ink, 0.18), hoverBackgroundColor: hexToRgba(COLORS.ink, 0.2),
+      barPercentage: 1, categoryPercentage: 0.9 }]);
   const scales = baseScales(true);
   scales.y.min = 0; scales.y.max = 50; scales.y.ticks.stepSize = 10;
+  scales.yv = { position: 'right', min: 0, suggestedMax: Math.max(...A.view) * 1.6, grid: { drawOnChartArea: false }, border: { display: false },
+    ticks: { color: COLORS.ink3, font: scales.y.ticks && scales.y.ticks.font, maxTicksLimit: 4, callback: v => v.toLocaleString() + '회' } };
   scales.x.ticks.maxRotation = 0; scales.x.ticks.autoSkip = true; scales.x.ticks.maxTicksLimit = dense ? 10 : 8;
   CHARTS['c_as_daily'] = new Chart(ctx, {
     type: 'line',
@@ -6654,7 +6668,7 @@ function renderAsDaily() {
       plugins: {
         valueLabels: { enabled: false },
         tooltip: {
-          filter: it => !it.dataset._isTrend,
+          filter: it => !it.dataset._isTrend && !it.dataset._isView,
           callbacks: {
             title: items => {
               const i = items[0].dataIndex, e = evs.find(v => v.i === i);
