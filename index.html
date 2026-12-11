@@ -6696,7 +6696,8 @@ function renderAsDaily() {
   if (ve) {
     if (CHARTS.c_as_daily_view) { try { CHARTS.c_as_daily_view.destroy(); } catch (e) {} }
     const vs = baseScales(true);
-    vs.y.min = 0; vs.y.ticks.maxTicksLimit = 4; vs.y.ticks.callback = v => v.toLocaleString();
+    vs.y.min = 0; vs.y.max = Math.max(500, Math.ceil(Math.max(...A.view.filter(v => v != null)) / 100) * 100);   // 상한 500
+    vs.y.ticks.stepSize = 100; vs.y.ticks.callback = v => v.toLocaleString();
     vs.x.ticks.maxRotation = 0; vs.x.ticks.autoSkip = true; vs.x.ticks.maxTicksLimit = dense ? 10 : 8;
     const lab = {
       id: 'asdViewLabels',
