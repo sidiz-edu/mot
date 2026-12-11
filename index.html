@@ -407,6 +407,7 @@ button { font-family: inherit; cursor: pointer; }
 .chart-box.h-220 { height: 220px; }
 .chart-box.h-180 { height: 180px; }
 .chart-box.h-160 { height: 160px; }
+.chart-box.h-130 { height: 130px; }
 .chart-box.h-280 { height: 280px; }
 .asd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 8px; }
 .asd-stat { padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
@@ -420,6 +421,8 @@ button { font-family: inherit; cursor: pointer; }
 html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --asr-4:#c98500; --asr-5:#d55181; --asr-6:#008300; --asr-new:#a07ee0; }
 .asr-new-tbl td small { display:block; color: var(--ink-3); font-size: 10.5px; }
 .asr-new-tbl td.asr-hd small { display:inline; margin-left:6px; }
+.asd-sub-title { margin: 14px 0 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.asd-sub-title span { font-weight: 500; color: var(--ink-3); margin-left: 6px; font-size: 11px; }
 .asr-new-tbl tr.asr-sum td { font-weight: 600; border-top: 1px solid var(--border); }
 .asr-tbl tr.asr-new-head td { color: var(--asr-new); font-weight: 700; font-size: 11.5px; padding-top: 12px; border-top: 1px solid var(--border); }
 .asr-tbl tr.asr-new-row td.asr-hd { padding-left: 16px; }
@@ -3652,12 +3655,14 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">AS 신청페이지 일별 전환율<span class="src src-looker" title="Looker Studio 일별 표 (메인 조회·버튼 클릭·신청 완료·이지리페어 클릭)">Looker</span></div>
-              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 회색 막대 = 메인 조회 수(오른쪽 축) · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
+              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 아래 그래프 = 메인 조회 수 · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
             </div>
             <span class="tag up">목표 ↑</span>
           </div>
           <div class="asd-stats" id="asd-stats"></div>
-          <div class="chart-box h-220"><canvas id="c_as_daily"></canvas></div>
+          <div class="chart-box h-180"><canvas id="c_as_daily"></canvas></div>
+          <div class="asd-sub-title">AS 신청페이지 메인 조회 수 <span>막대 = 일별 · 선 = 7일 평균 · 숫자 = 매달 1일·마지막 날의 7일 평균</span></div>
+          <div class="chart-box h-130"><canvas id="c_as_daily_view"></canvas></div>
         </div>
       </div>
 
@@ -6623,8 +6628,9 @@ function renderAsDaily() {
         c.beginPath(); c.moveTo(px, a.top); c.lineTo(px, a.bottom); c.stroke();
         c.setLineDash([]);
         c.fillStyle = COLORS.ink3; c.font = '600 10px Pretendard Variable, Pretendard, sans-serif';
-        c.textAlign = 'left'; c.textBaseline = 'top';
-        c.fillText(e.date, px + 3, a.top + (k === 0 ? 0 : 12));
+        const right = px > a.right - 28;
+        c.textAlign = right ? 'right' : 'left'; c.textBaseline = 'top';
+        c.fillText(e.date, px + (right ? -3 : 3), a.top + (k === 0 ? 0 : 12));
       });
       c.restore();
     }
@@ -6647,15 +6653,11 @@ function renderAsDaily() {
   });
   const series = [["'신청하기' 클릭률", clickR, COLORS.accent, A.click, A.view], ['신청 완료율', doneR, COLORS.pos, A.done, A.view]]
     .concat(A.easy ? [['이지리페어 클릭률', easyR, COLORS.warn, A.easy, A.click]] : []);
+  const viewRoll = A.view.map((_, i) => { const s = Math.max(0, i - 3), e = Math.min(A.view.length, i + 4); return Math.round(sum(A.view, s, e) / (e - s)); });
   const datasets = series.map(([lb, d, c, n, den]) => ds(lb, d, c, n, roll(n, den)))
-    .concat(series.map(([lb, , c, n, den]) => tr(lb, roll(n, den), c)))
-    .concat([{ type: 'bar', label: '메인 조회', data: A.view, yAxisID: 'yv', _isView: true, order: 10,
-      backgroundColor: hexToRgba(COLORS.ink, 0.18), hoverBackgroundColor: hexToRgba(COLORS.ink, 0.2),
-      barPercentage: 1, categoryPercentage: 0.9 }]);
+    .concat(series.map(([lb, , c, n, den]) => tr(lb, roll(n, den), c)));
   const scales = baseScales(true);
   scales.y.min = 0; scales.y.max = 50; scales.y.ticks.stepSize = 10;
-  scales.yv = { position: 'right', min: 0, suggestedMax: Math.max(...A.view) * 1.6, grid: { drawOnChartArea: false }, border: { display: false },
-    ticks: { color: COLORS.ink3, font: scales.y.ticks && scales.y.ticks.font, maxTicksLimit: 4, callback: v => v.toLocaleString() + '회' } };
   scales.x.ticks.maxRotation = 0; scales.x.ticks.autoSkip = true; scales.x.ticks.maxTicksLimit = dense ? 10 : 8;
   CHARTS['c_as_daily'] = new Chart(ctx, {
     type: 'line',
@@ -6668,11 +6670,11 @@ function renderAsDaily() {
       plugins: {
         valueLabels: { enabled: false },
         tooltip: {
-          filter: it => !it.dataset._isTrend && !it.dataset._isView,
+          filter: it => !it.dataset._isTrend,
           callbacks: {
             title: items => {
               const i = items[0].dataIndex, e = evs.find(v => v.i === i);
-              return `${A.dates[i]} · 메인 조회 ${A.view[i].toLocaleString()}회` + (e ? `\n▶ ${e.label}` : '');
+              return `${A.dates[i]} · 메인 조회 ${A.view[i].toLocaleString()}회 (7일 평균 ${viewRoll[i].toLocaleString()}회)` + (e ? `\n▶ ${e.label}` : '');
             },
             label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '-' : c.parsed.y.toFixed(1) + '%'} (${c.dataset._num[c.dataIndex]}건)` + (c.dataset._trend ? ` · 7일 평균 ${c.dataset._trend[c.dataIndex]}%` : '')
           }
@@ -6681,6 +6683,58 @@ function renderAsDaily() {
     },
     plugins: [markers]
   });
+
+  // 메인 조회 수 (일별 막대 + 7일 평균 선, 같은 날짜 축)
+  const ve = document.getElementById('c_as_daily_view');
+  if (ve) {
+    if (CHARTS.c_as_daily_view) { try { CHARTS.c_as_daily_view.destroy(); } catch (e) {} }
+    const vs = baseScales(true);
+    vs.y.min = 0; vs.y.ticks.maxTicksLimit = 4; vs.y.ticks.callback = v => v.toLocaleString();
+    vs.x.ticks.maxRotation = 0; vs.x.ticks.autoSkip = true; vs.x.ticks.maxTicksLimit = dense ? 10 : 8;
+    const lab = {
+      id: 'asdViewLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx: c, chartArea: a, scales: { x, y } } = chart;
+        c.save();
+        evs.forEach(e => {
+          const px = x.getPixelForValue(e.i);
+          c.strokeStyle = hexToRgba(COLORS.ink, 0.25); c.setLineDash([4, 3]); c.lineWidth = 1;
+          c.beginPath(); c.moveTo(px, a.top); c.lineTo(px, a.bottom); c.stroke(); c.setLineDash([]);
+        });
+        c.font = '600 10px Pretendard Variable, Pretendard, sans-serif'; c.textBaseline = 'bottom';
+        A.dates.forEach((d, i) => {
+          const last = i === A.dates.length - 1;
+          if (!(last || (/\/1$/.test(d) && i > 0))) return;
+          const px = x.getPixelForValue(i), py = y.getPixelForValue(viewRoll[i]);
+          c.fillStyle = COLORS.ink2;
+          c.beginPath(); c.arc(px, py, 2.5, 0, Math.PI * 2); c.fill();
+          c.textAlign = last ? 'right' : 'center';
+          c.fillText(viewRoll[i].toLocaleString(), px + (last ? -4 : 0), py - 4);
+        });
+        c.restore();
+      }
+    };
+    CHARTS.c_as_daily_view = new Chart(ve.getContext('2d'), {
+      data: { labels: A.dates, datasets: [
+        { type: 'line', label: '메인 조회 7일 평균', data: viewRoll, borderColor: COLORS.ink2, backgroundColor: 'transparent', borderWidth: 2, tension: 0.35, pointRadius: 0, pointHoverRadius: 0, order: 1 },
+        { type: 'bar', label: '메인 조회', data: A.view, backgroundColor: hexToRgba(COLORS.ink, 0.16), hoverBackgroundColor: hexToRgba(COLORS.ink, 0.3), barPercentage: 1, categoryPercentage: 0.9, order: 2 },
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { intersect: false, mode: 'index' },
+        layout: { padding: { top: 14 } },
+        scales: vs,
+        plugins: {
+          valueLabels: { enabled: false },
+          tooltip: { callbacks: {
+            title: items => A.dates[items[0].dataIndex],
+            label: c => ` ${c.dataset.label}: ${c.parsed.y.toLocaleString()}회`,
+          } },
+        },
+      },
+      plugins: [lab],
+    });
+  }
 }
 
 // ---- 12월 새 증상 선택지 ----
