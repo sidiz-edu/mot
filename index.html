@@ -416,8 +416,11 @@ button { font-family: inherit; cursor: pointer; }
 .asd-d { font-size: 11px; color: var(--ink-3); }
 .asd-d b { font-weight: 700; }
 /* AS 신청 사유 */
-:root { --asr-1:#2a78d6; --asr-2:#eb6834; --asr-3:#1baf7a; --asr-4:#eda100; --asr-5:#e87ba4; --asr-6:#008300; }
-html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --asr-4:#c98500; --asr-5:#d55181; --asr-6:#008300; }
+:root { --asr-1:#2a78d6; --asr-2:#eb6834; --asr-3:#1baf7a; --asr-4:#eda100; --asr-5:#e87ba4; --asr-6:#008300; --asr-new:#7b4fc4; }
+html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --asr-4:#c98500; --asr-5:#d55181; --asr-6:#008300; --asr-new:#a07ee0; }
+.asr-new-tbl td small { display:block; color: var(--ink-3); font-size: 10.5px; }
+.asr-new-tbl td.asr-hd small { display:inline; margin-left:6px; }
+.asr-new-tbl tr.asr-sum td { font-weight: 600; border-top: 1px solid var(--border); }
 .asr-seg .seg-btn { padding: 5px 12px; font-size: 12px; }
 .asr-months { display: flex; flex-wrap: wrap; gap: 4px; }
 .asr-months .seg-btn { border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px; font-size: 12px; background: var(--surface); }
@@ -3660,7 +3663,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
         <div class="card-head">
           <div>
             <div class="card-title">AS 신청 사유 — 주별 구성비<span class="src src-looker" title="Looker Studio 'AS 신청 완료 현황' 표 · 고객이 웹에서 고른 값">Looker</span></div>
-            <div class="card-sub">고객이 웹에서 고른 값 (ERP 실제 조치 내용 아님) · AS 신청 완료 건 기준 · 월~일 주별 100% 막대 · 상위 6개 항목 + 그 외 · 점선 = 10/28 신청 절차 개선(6→4단계)</div>
+            <div class="card-sub">고객이 웹에서 고른 값 (ERP 실제 조치 내용 아님) · AS 신청 완료 건 기준 · 월~일 주별 100% 막대 · 상위 6개 항목 + 그 외 (증상은 12월 새로 생긴 선택지를 보라색으로 따로 묶음) · 점선 = 10/28 신청 절차 개선(6→4단계)</div>
           </div>
           <div class="seg asr-seg" id="asr-dim" role="tablist" aria-label="신청 사유 기준">
             <button class="seg-btn active" data-dim="part">부위</button>
@@ -3670,6 +3673,18 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
         <div class="lg-row" id="asr-legend"></div>
         <div class="chart-box h-280"><canvas id="c_as_reason"></canvas></div>
         <div class="asr-foot" id="asr-week-foot"></div>
+      </div>
+
+      <!-- 신규 증상 선택지 -->
+      <div class="card mt-16" id="asr-new-card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">신규 증상 선택지 — 주별<span class="src src-looker" title="Looker Studio 'AS 신청 완료 현황' 표 · 고객이 웹에서 고른 값">Looker</span></div>
+            <div class="card-sub" id="asr-new-sub">12월 AS 신청 화면에 새로 추가된 증상 선택지 · 칸 = 건수, 작은 글씨 = 그 주 신청 완료 대비 비중</div>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table class="t asr-tbl asr-new-tbl" id="asr-new-tbl"></table></div>
+        <div class="asr-foot" id="asr-new-foot"></div>
       </div>
 
       <div class="card mt-16">
@@ -6651,22 +6666,65 @@ function renderAsDaily() {
   });
 }
 
+// ---- 12월 새 증상 선택지 ----
+const ASR_NEW_FROM = '11/30';   // 새 선택지가 처음 보인 주 (12/3 화면 반영)
+const ASR_NEW_PART = {          // ERP 공통코드 등록안의 상위 부위
+  '꺾인 채 고정·각도 조절 안 됨': '헤드레스트', '흔들림·고정 안 됨(밀림)': '팔걸이·암패드',
+  '틸팅 고정 안 됨·뒤로 밀림': '등판·틸팅', '틸트 레버·강도 조절 안 됨': '등판·틸팅', '메쉬 찢어짐·늘어짐': '등판·틸팅 / 좌판',
+  '가죽·원단 갈라짐·찢어짐': '좌판', '높이가 저절로 내려감': '베이스·중심봉·레버',
+  '소음(어디서 나는지 모름)': '기타', '조립 불량(볼트·나사 안 맞음·헛돎)': '기타',
+  '보조배터리 충전·인식 안 됨': '배터리·쿨링·LED', '쿨링시트 작동 안 됨·팬 소음': '배터리·쿨링·LED', 'LED 안 켜짐': '배터리·쿨링·LED',
+};
+// 새 선택지 = ASR_NEW_FROM 주 전에는 한 번도 안 나온 증상
+function asrNewIdx() {
+  const R = DATA.asReason, W = R.weeks, from = W.start.indexOf(ASR_NEW_FROM);
+  if (from < 0) return [];
+  return R.issues.map((_, j) => j).filter(j => W.issue.slice(0, from).every(r => !r[j]) && W.issue.slice(from).some(r => r[j]));
+}
+function renderAsrNew() {
+  const R = DATA.asReason, W = R.weeks, tb = document.getElementById('asr-new-tbl');
+  if (!tb) return;
+  const from = W.start.indexOf(ASR_NEW_FROM), NEW = asrNewIdx();
+  const card = document.getElementById('asr-new-card');
+  if (card) card.style.display = NEW.length ? '' : 'none';
+  if (!NEW.length) return;
+  const wk = W.start.slice(from).map((s, k) => ({ i: from + k, lab: `${s}~${W.end[from + k]}` }));
+  const allT = wk.reduce((s, w) => s + W.total[w.i], 0);
+  const tot = j => wk.reduce((s, w) => s + W.issue[w.i][j], 0);
+  const rows = NEW.slice().sort((a, b) => tot(b) - tot(a));
+  const cell = (n, d) => `<td>${n.toLocaleString()}<small>${d ? (n / d * 100).toFixed(1) : '0.0'}%</small></td>`;
+  const sumRow = wk.map(w => NEW.reduce((s, j) => s + W.issue[w.i][j], 0));
+  tb.innerHTML = `<thead><tr><th style="text-align:left">증상 선택지</th>${wk.map(w => `<th>${w.lab}</th>`).join('')}<th>합계</th></tr></thead><tbody>`
+    + rows.map(j => `<tr><td class="asr-hd">${R.issues[j]}${ASR_NEW_PART[R.issues[j]] ? `<small>${ASR_NEW_PART[R.issues[j]]}</small>` : ''}</td>${wk.map(w => cell(W.issue[w.i][j], W.total[w.i])).join('')}${cell(tot(j), allT)}</tr>`).join('')
+    + `<tr class="asr-sum"><td class="asr-hd">신규 선택지 합계</td>${sumRow.map((n, k) => cell(n, W.total[wk[k].i])).join('')}${cell(sumRow.reduce((a, b) => a + b, 0), allT)}</tr>`
+    + `<tr><td class="asr-hd">주별 신청 완료</td>${wk.map(w => `<td>${W.total[w.i].toLocaleString()}건</td>`).join('')}<td>${allT.toLocaleString()}건</td></tr></tbody>`;
+  const last = wk[wk.length - 1];
+  const foot = document.getElementById('asr-new-foot');
+  if (foot) foot.textContent = `작은 글씨 = 그 주 신청 완료 대비 · 회색 작은 글씨 = 상위 부위(ERP 공통코드 등록안)`
+    + (W.lastDays < 7 ? ` · 마지막 주(${last.lab})는 ${W.lastDays}일치` : '')
+    + ` · 아직 Looker에 안 나온 선택지(조립 불량 볼트·나사, 배터리·쿨링·LED 3개)는 선택되면 자동으로 추가됨`;
+}
+
 // ---- AS 신청 사유 (부위·증상 주별/월별 · 제품 TOP 10) ----
 function renderAsReason() {
   const R = DATA.asReason;
   if (!R) return;
   const dim = window.__asrDim || 'part';
   document.querySelectorAll('#asr-dim .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.dim === dim));
+  renderAsrNew();
   const cats = dim === 'part' ? R.parts : R.issues;
   const W = R.weeks, M = R.months, wm = W[dim], mm = M[dim];
   const pal = [1, 2, 3, 4, 5, 6].map(i => cssVar('--asr-' + i));
   const pct = (n, d) => d ? Math.round(n / d * 1000) / 10 : null;
   const TOP = 6;
+  const NEW = dim === 'issue' ? asrNewIdx() : [];          // 12월 새 증상 선택지 (주별 그래프에서 따로 묶음)
+  const restIdx = cats.map((_, j) => j).filter(j => j >= TOP && !NEW.includes(j));
 
   // 범례
   const lg = document.getElementById('asr-legend');
   if (lg) lg.innerHTML = cats.slice(0, TOP).map((c, k) => `<span class="lg-chip"><i style="background:${pal[k]}"></i>${c}</span>`).join('')
-    + (cats.length > TOP ? `<span class="lg-chip"><i style="background:${cssVar('--ink-4')}"></i>그 외 ${cats.length - TOP}개 항목</span>` : '');
+    + (NEW.length ? `<span class="lg-chip"><i style="background:${cssVar('--asr-new')}"></i>신규 선택지 ${NEW.length}개</span>` : '')
+    + (restIdx.length ? `<span class="lg-chip"><i style="background:${cssVar('--ink-4')}"></i>그 외 ${restIdx.length}개 항목</span>` : '');
   const last = W.start.length - 1;
   const foot = document.getElementById('asr-week-foot');
   if (foot) foot.textContent = `비중 = 그 주 신청 완료 대비 · 주별 신청 완료 ${Math.min(...W.total.slice(0, last))}~${Math.max(...W.total)}건`
@@ -6692,9 +6750,10 @@ function renderAsReason() {
         c.restore();
       }
     };
-    const rest = wm.map(r => r.slice(TOP).reduce((s, v) => s + v, 0));
+    const sumIdx = (r, idx) => idx.reduce((s, j) => s + r[j], 0);
     const series = cats.slice(0, TOP).map((c, k) => ({ label: c, num: wm.map(r => r[k]), color: pal[k] }))
-      .concat(cats.length > TOP ? [{ label: `그 외 ${cats.length - TOP}개`, num: rest, color: cssVar('--ink-4') }] : []);
+      .concat(NEW.length ? [{ label: `신규 선택지 ${NEW.length}개`, num: wm.map(r => sumIdx(r, NEW)), color: cssVar('--asr-new') }] : [])
+      .concat(restIdx.length ? [{ label: `그 외 ${restIdx.length}개`, num: wm.map(r => sumIdx(r, restIdx)), color: cssVar('--ink-4') }] : []);
     const datasets = series.map(s => ({
       label: s.label, _num: s.num,
       data: s.num.map((n, i) => W.total[i] ? n / W.total[i] * 100 : null),
