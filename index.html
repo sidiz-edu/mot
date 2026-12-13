@@ -3655,9 +3655,15 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">AS 신청페이지 일별 전환율<span class="src src-looker" title="Looker Studio 일별 표 (메인 조회·버튼 클릭·신청 완료·이지리페어 클릭)">Looker</span></div>
-              <div class="card-sub">3/16 개설 이후 일별(옅은 선)·7일 이동평균(굵은 선) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 아래 그래프 = 메인 조회 수 · 빨간 세로줄 = 주말(토·일) · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
+              <div class="card-sub">3/16 개설 이후 일별·7일 이동평균 (오른쪽 버튼으로 굵게 볼 선 선택) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 아래 그래프 = 메인 조회 수 · 빨간 세로줄 = 주말(토·일) · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
             </div>
-            <span class="tag up">목표 ↑</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+              <div class="seg" id="asd-mode" role="tablist" aria-label="굵게 볼 선">
+                <button class="seg-btn" data-m="day">일별</button>
+                <button class="seg-btn active" data-m="avg">7일 평균</button>
+              </div>
+              <span class="tag up">목표 ↑</span>
+            </div>
           </div>
           <div class="asd-stats" id="asd-stats"></div>
           <div class="chart-box h-280"><canvas id="c_as_daily"></canvas></div>
@@ -6580,6 +6586,24 @@ function renderSec1() {
   makeMultiLine('c_yoy_days',  yoyDs('days'),  DATA.yoyMonths, false);
 }
 
+// 일별 전환율 차트: 굵게 볼 선 전환 (day = 일별 진하게, avg = 7일 평균 진하게)
+function asdApplyMode() {
+  const ch = CHARTS['c_as_daily']; if (!ch) return;
+  const m = window.__asdMode || 'avg';
+  document.querySelectorAll('#asd-mode .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+  ch.data.datasets.forEach(d => {
+    const strong = d._isTrend ? m === 'avg' : m === 'day';
+    d.borderColor = strong ? d._color : hexToRgba(d._color, d._isTrend ? 0.35 : 0.3);
+    d.borderWidth = strong ? (d._isTrend ? 3 : 2) : (d._isTrend ? 1.5 : 1);
+  });
+  ch.update('none');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#asd-mode .seg-btn');
+  if (!b) return;
+  window.__asdMode = b.dataset.m; asdApplyMode();
+});
+
 // ---- AS 신청페이지 일별 전환율 (메인 조회 대비 버튼 클릭률 · 신청 완료율) ----
 function renderAsDaily() {
   const A = DATA.asDaily;
@@ -6648,13 +6672,13 @@ function renderAsDaily() {
     return dn ? Math.round(sum(num, s, e) / dn * 1000) / 10 : null;
   });
   const ds = (label, data, color, num, trend) => ({
-    label, data, _num: num, _trend: trend,
+    label, data, _num: num, _trend: trend, _color: color,
     borderColor: dense ? hexToRgba(color, 0.3) : color, backgroundColor: 'transparent', fill: false,
     tension: 0.3, borderWidth: dense ? 1 : 2, pointRadius: dense ? 0 : 1.5, pointHoverRadius: 3,
     pointBackgroundColor: color, pointBorderColor: COLORS.surface, pointBorderWidth: 1,
   });
   const tr = (label, data, color) => ({
-    label: label + ' 7일 평균', data, _isTrend: true,
+    label: label + ' 7일 평균', data, _isTrend: true, _color: color,
     borderColor: color, backgroundColor: 'transparent', fill: false,
     tension: 0.35, borderWidth: 3, pointRadius: 0, pointHoverRadius: 0,
   });
@@ -6690,6 +6714,7 @@ function renderAsDaily() {
     },
     plugins: [markers]
   });
+  asdApplyMode();
 
   // 메인 조회 수 (일별 막대 + 7일 평균 선, 같은 날짜 축)
   const ve = document.getElementById('c_as_daily_view');
