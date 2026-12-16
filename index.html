@@ -3661,7 +3661,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">AS 신청페이지 일별 전환율<span class="src src-looker" title="Looker Studio 일별 표 (메인 조회·버튼 클릭·신청 완료·이지리페어 클릭)">Looker</span></div>
-              <div class="card-sub">3/16 개설 이후 일별·7일 이동평균 (오른쪽 버튼으로 굵게 볼 선 선택) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 아래 그래프 = 메인 조회 수 · 빨간 세로줄 = 주말(토·일) · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가</div>
+              <div class="card-sub">3/16 개설 이후 일별·7일 이동평균 (오른쪽 버튼으로 굵게 볼 선 선택) · '신청하기' 클릭률·완료율은 메인 조회 대비, 이지리페어는 '신청하기' 클릭 대비 · 아래 그래프 = 메인 조회 수 · 빨간 세로줄 = 주말(토·일) · 개선 전(10/1~10/27) vs 개선 후(10/28~) · 점선 = 10/28 절차 개선, 11/3 1577 번호 삭제, 12/5 부위·증상 선택지 추가, 12/8 '신청하기' 버튼·카드 추가 (이후 클릭이 중복으로 늘어 '신청하기' 클릭률·클릭 대비 완료는 이전과 비교 주의)</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
               <div class="seg" id="asd-mode" role="tablist" aria-label="굵게 볼 선">
@@ -5064,7 +5064,7 @@ const DATA = {
     "click": [57, 37, 39, 21, 14, 17, 9, 39, 30, 40, 70, 72, 38, 35, 79, 60, 44, 45, 54, 29, 27, 88, 64, 70, 39, 50, 20, 40, 61, 51, 48, 48, 83, 43, 33, 63, 79, 54, 50, 71, 23, 28, 84, 58, 92, 38, 44, 47, 31, 106, 53, 70, 51, 39, 21, 24, 91, 80, 76, 70, 66, 31, 26, 85, 76, 58, 50, 49, 29, 28, 46, 102, 90, 83, 59, 47, 33, 90, 74, 40, 94, 37, 40, 46, 71, 42, 59, 52, 66, 25, 52, 75, 65, 55, 61, 38, 44, 37, 98, 77, 65, 55, 65, 40, 37, 102, 93, 86, 57, 53, 37, 39, 89, 70, 49, 69, 88, 52, 40, 90, 63, 69, 71, 51, 44, 44, 110, 75, 66, 85, 74, 39, 56, 110, 75, 66, 68, 62, 19, 45, 99, 69, 93, 66, 73, 34, 28, 93, 60, 57, 56, 67, 35, 27, 70, 102, 65, 53, 88, 42, 43, 142, 96, 56, 65, 57, 46, 28, 100, 89, 86, 77, 72, 59, 27, 81, 94, 59, 60, 61, 21, 31, 61, 69, 64, 73, 55, 51, 24, 66, 66, 53, 22, 27, 36, 32, 94, 50, 71, 61, 72, 41, 36, 39, 79, 47, 64, 47, 47, 36, 82, 98, 55, 44, 71, 38, 31, 64, 43, 57, 59, 59, 41, 33, 75, 51, 62, 66, 62, 41, 59, 97, 91, 63, 97, 90, 46, 28, 67, 90, 108, 87, 74, 44, 33, 98, 96, 43, 48, 69, 72, 31, 93, 75, 63, 68, 73, 38, 57, 134, 71, 57, 87, 57, 56, 48, 114, 106, 139, 125, 113, 50, 126, 160],
     "done": [11, 20, 17, 7, 16, 16, 11, 18, 21, 19, 18, 19, 16, 25, 49, 32, 23, 33, 22, 22, 15, 49, 26, 31, 24, 25, 9, 24, 32, 39, 27, 22, 33, 21, 14, 25, 18, 13, 15, 15, 9, 13, 25, 17, 21, 25, 8, 9, 14, 18, 14, 26, 12, 15, 14, 15, 32, 21, 12, 14, 17, 12, 12, 25, 23, 16, 22, 8, 10, 8, 17, 26, 21, 22, 20, 15, 16, 33, 33, 32, 38, 18, 17, 29, 33, 27, 34, 17, 19, 15, 25, 41, 26, 31, 26, 26, 26, 20, 49, 31, 24, 25, 32, 27, 16, 41, 35, 32, 24, 19, 20, 24, 25, 35, 25, 37, 42, 27, 21, 35, 24, 34, 30, 25, 30, 31, 36, 35, 32, 33, 30, 23, 34, 49, 39, 25, 24, 25, 14, 25, 47, 41, 43, 31, 30, 22, 27, 48, 38, 31, 27, 33, 26, 21, 43, 44, 42, 25, 40, 21, 31, 56, 32, 35, 39, 29, 28, 19, 42, 40, 33, 35, 40, 19, 18, 35, 36, 25, 26, 24, 18, 22, 27, 33, 24, 33, 24, 21, 22, 36, 31, 24, 16, 21, 22, 20, 48, 30, 29, 27, 30, 19, 16, 22, 29, 21, 21, 14, 24, 20, 31, 28, 26, 21, 35, 20, 20, 34, 26, 24, 21, 25, 21, 21, 33, 26, 30, 21, 25, 18, 22, 20, 33, 21, 33, 32, 24, 13, 28, 45, 32, 22, 24, 15, 19, 43, 36, 18, 16, 20, 11, 28, 24, 28, 24, 19, 19, 20, 19, 31, 24, 24, 30, 26, 18, 25, 47, 30, 26, 32, 22, 7, 27, 33],
     "easy": [2, 5, 0, 9, 4, 7, 1, 7, 4, 3, 7, 1, 2, 8, 5, 2, 5, 5, 4, 11, 6, 6, 9, 7, 3, 6, 2, 6, 7, 2, 5, 4, 5, 10, 1, 2, 4, 0, 2, 10, 3, 2, 3, 2, 9, 10, 5, 1, 1, 4, 4, 3, 0, 2, 4, 1, 8, 5, 7, 5, 4, 2, 8, 9, 8, 1, 15, 4, 1, 3, 7, 3, 4, 2, 6, 1, 3, 5, 11, 3, 8, 6, 5, 12, 9, 1, 6, 4, 1, 4, 2, 10, 6, 0, 3, 2, 10, 12, 9, 10, 9, 10, 2, 4, 1, 8, 6, 14, 6, 10, 4, 13, 12, 8, 4, 12, 5, 2, 5, 5, 8, 8, 7, 5, 5, 7, 16, 7, 13, 12, 10, 4, 8, 8, 13, 6, 4, 8, 2, 4, 10, 5, 12, 5, 11, 5, 10, 5, 11, 5, 4, 4, 5, 4, 5, 5, 11, 10, 13, 5, 6, 18, 3, 3, 3, 6, 13, 14, 6, 9, 4, 8, 11, 4, 8, 2, 3, 1, 2, 6, 3, 8, 5, 5, 7, 12, 7, 2, 3, 10, 5, 18, 5, 3, 3, 1, 6, 13, 7, 3, 12, 3, 2, 6, 15, 5, 3, 5, 17, 6, 12, 6, 5, 5, 3, 6, 5, 5, 2, 1, 6, 2, 6, 6, 5, 3, 4, 3, 2, 6, 8, 7, 10, 5, 3, 3, 11, 6, 2, 7, 1, 2, 0, 4, 5, 8, 5, 4, 2, 4, 2, 3, 6, 4, 6, 9, 7, 9, 4, 15, 3, 1, 3, 9, 1, 6, 11, 8, 13, 10, 8, 2, 10, 11],
-    "events": [{"date": "10/28", "label": "CTA 상단 추가 · 절차 6→4단계"}, {"date": "11/3", "label": "정품등록 1577 번호 삭제"}, {"date": "12/5", "label": "부위·증상 선택지 추가 (AA1·AA2 코드)"}]
+    "events": [{"date": "10/28", "label": "CTA 상단 추가 · 절차 6→4단계"}, {"date": "11/3", "label": "정품등록 1577 번호 삭제"}, {"date": "12/5", "label": "부위·증상 선택지 추가 (AA1·AA2 코드)"}, {"date": "12/8", "label": "신청하기 버튼·카드 추가 (클릭률 비교 주의)"}]
   },
   "funnel": {
     "periods": [
@@ -6678,7 +6678,7 @@ function renderAsDaily() {
         c.fillStyle = COLORS.ink3; c.font = '600 10px Pretendard Variable, Pretendard, sans-serif';
         const right = px > a.right - 28;
         c.textAlign = right ? 'right' : 'left'; c.textBaseline = 'top';
-        c.fillText(e.date, px + (right ? -3 : 3), a.top + (k === 0 ? 0 : 12));
+        c.fillText(e.date, px + (right ? -3 : 3), a.top + (k === 0 ? 0 : 12 * (1 + (k - 1) % 2)));   // 가까운 날짜는 줄을 번갈아
       });
       c.restore();
     }
@@ -7153,7 +7153,7 @@ function renderFunnelDrop() {
       : `<span class="fd-lab">개선 전 기준</span><button class="seg-btn${base === 'b4' ? ' active' : ''}" type="button" data-base="b4">직전 ${C.before4.range} · ${C.before4.days}일</button><button class="seg-btn${base === 'all' ? ' active' : ''}" type="button" data-base="all">개선 전 전체 ${C.beforeAll.range} · ${C.beforeAll.days}일</button><span class="fd-lab" style="margin-left:10px">개선 후 ${C.after.range} · ${C.after.days}일</span>`;
 
   // 요약 줄
-  const line = (o, lab) => `<span class="fd-period">${lab}</span>메인 조회 <b>${fmt(o.main)}</b><span class="fd-arr">→</span>'신청하기' 클릭 <b>${fmt(o.click)}</b> <span class="fd-dim">(${(o.click / o.main * 100).toFixed(1)}%)</span><span class="fd-arr">→</span>신청 완료 <b>${fmt(o.done)}</b><span class="fd-sep"></span>클릭 대비 완료 <b>${(o.done / o.click * 100).toFixed(1)}%</b><span class="fd-sep"></span>메인 조회 대비 완료 <b>${(o.done / o.main * 100).toFixed(1)}%</b>`;
+  const line = (o, lab) => `<span class="fd-period">${lab}</span>메인 조회 <b>${fmt(o.main)}</b><span class="fd-arr">→</span>'신청하기' 클릭 <b>${fmt(o.click)}</b> <span class="fd-dim">(${(o.click / o.main * 100).toFixed(1)}%)</span><span class="fd-arr">→</span>신청 완료 <b>${fmt(o.done)}</b><span class="fd-sep"></span>'신청하기' 클릭 대비 완료 <b>${(o.done / o.click * 100).toFixed(1)}%</b><span class="fd-sep"></span>메인 조회 대비 완료 <b>${(o.done / o.main * 100).toFixed(1)}%</b>`;
   const top = document.getElementById('fd-top');
   if (top) top.innerHTML = g === 'cmp'
     ? `<div class="fd-top-row">${line(prev, `${prev.label} ${prev.range}`)}</div><div class="fd-top-row">${line(cur, `개선 후 ${cur.range}`)}</div>`
@@ -7229,7 +7229,7 @@ function renderFunnelDrop() {
     { h: '로그인·제품 선택 이탈', r: o => (o.click - o.pick) / o.click * 100 },
     { h: '증상 입력 이탈', r: o => (o.pick - o.sym) / o.pick * 100 },
     { h: '고객 정보 이탈', r: o => (o.sym - o.info) / o.sym * 100 },
-    { h: '클릭 대비 완료', r: o => o.done / o.click * 100, up: true },
+    { h: "'신청하기' 클릭 대비 완료", r: o => o.done / o.click * 100, up: true },
     { h: '메인 조회 대비 완료', r: o => o.done / o.main * 100, up: true, n: o => o.done },
   ];
   const rng = COLS.map(c => c.r ? [Math.min(...rowsAll.map(c.r)), Math.max(...rowsAll.map(c.r))] : null);
@@ -7243,6 +7243,8 @@ function renderFunnelDrop() {
     + rowsT.map(o => {
       let pre = '';
       if (g !== 'cmp' && !evDone && o.ph !== 'b') { evDone = true; pre = `<tr class="fd-ev"><td colspan="${COLS.length + 1}">▼ 10/28 신청 절차 개선 (CTA 상단 추가 · 6→4단계)</td></tr>`; }
+      const ev2 = g === 'week' ? /^12\/(7|8)~/.test(o.label) : g === 'month' ? /^12월/.test(o.label) : false;
+      if (ev2) pre += `<tr class="fd-ev"><td colspan="${COLS.length + 1}">▼ 12/8 '신청하기' 버튼·카드 추가 → 클릭이 중복으로 늘어 '신청하기' 클릭률·클릭 대비 완료는 이전과 비교 주의 (메인 조회 대비 완료로 볼 것)</td></tr>`;
       const lab = o.label + (g === 'month' ? `<span class="fd-rng">${o.range}</span>` : g === 'cmp' ? `<span class="fd-rng">${o.range} · ${o.days}일</span>` : '') + FD_TAG[o.ph];
       const isSel = g !== 'cmp' && o.key === cur.key;
       return pre + `<tr${o.key ? ` data-k="${o.key}"` : ''}${isSel ? ' class="sel"' : ''}><td>${lab}</td>${COLS.map((c, j) => cellT(c, j, o)).join('')}</tr>`;
