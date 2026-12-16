@@ -7224,13 +7224,13 @@ function renderFunnelDrop() {
     { h: '증상 입력 이탈', r: o => (o.pick - o.sym) / o.pick * 100 },
     { h: '고객 정보 이탈', r: o => (o.sym - o.info) / o.sym * 100 },
     { h: '클릭 대비 완료', r: o => o.done / o.click * 100, up: true },
-    { h: '메인 조회 대비 완료', r: o => o.done / o.main * 100, up: true },
+    { h: '메인 조회 대비 완료', r: o => o.done / o.main * 100, up: true, n: o => o.done },
   ];
   const rng = COLS.map(c => c.r ? [Math.min(...rowsAll.map(c.r)), Math.max(...rowsAll.map(c.r))] : null);
   const cellT = (c, j, o) => {
     if (!c.r) return `<td>${c.v(o)}</td>`;
     const v = c.r(o), [lo, hi] = rng[j], s = hi > lo ? (v - lo) / (hi - lo) : 0;
-    return `<td style="background:${hexToRgba(c.up ? COLORS.pos : COLORS.neg, (s * 0.2).toFixed(3))}">${v.toFixed(1)}%</td>`;
+    return `<td style="background:${hexToRgba(c.up ? COLORS.pos : COLORS.neg, (s * 0.2).toFixed(3))}">${v.toFixed(1)}%${c.n ? ` <span style="color:var(--ink-3, #9C968A);font-size:.92em">(${fmt(c.n(o))}건)</span>` : ''}</td>`;
   };
   let evDone = false;
   if (tbl) tbl.innerHTML = `<thead><tr><th>${g === 'week' ? '주' : g === 'month' ? '월' : '기간'}</th>${COLS.map(c => `<th>${c.h}</th>`).join('')}</tr></thead><tbody>`
