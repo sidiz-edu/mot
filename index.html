@@ -1578,6 +1578,12 @@ table.mtx {
 .bx-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px 26px; box-shadow: var(--shadow-1); margin-bottom: 24px; }
 .bx-wrap .bx-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 14px; }
 .bx-wrap .bx-title span { font-size: 11px; font-weight: 400; color: var(--ink-3); margin-left: 8px; }
+.bx-wrap .bx-title { cursor: pointer; display: flex; align-items: baseline; user-select: none; }
+.bx-wrap .bx-fold { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.bx-wrap .bx-fold::after { content: '접기 ▴'; }
+.bx-wrap.collapsed .bx-fold::after { content: '펼치기 ▾'; }
+.bx-wrap.collapsed .bx-title { margin-bottom: 0; }
+.bx-wrap.collapsed > :not(.bx-title) { display: none; }
 .bx-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
 .bx-tab { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-2); font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer; transition: all .15s; }
 .bx-tab:hover { border-color: var(--accent); color: var(--accent); }
@@ -3473,8 +3479,8 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
       </div>
 
       <!-- ── 브랜드 UX 비교 프레임 ── -->
-      <div class="bx-wrap">
-        <div class="bx-title">단계별 UX 비교 <span>브랜드별 AS 신청 화면 비교 · 클릭하면 실제 사이트로 이동</span></div>
+      <div class="bx-wrap collapsed">
+        <div class="bx-title" onclick="this.parentElement.classList.toggle('collapsed')">단계별 UX 비교 <span>브랜드별 AS 신청 화면 비교 · 클릭하면 실제 사이트로 이동</span><em class="bx-fold"></em></div>
         <div class="bx-tabs" id="bx-tabs">
           <button class="bx-tab active" onclick="bxSwitch(0)">0. 홈페이지 접속</button>
           <button class="bx-tab" onclick="bxSwitch(1)">1. 신청페이지 접속</button>
