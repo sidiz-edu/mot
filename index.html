@@ -6711,7 +6711,7 @@ function renderAsDaily() {
   const datasets = series.map(([lb, d, c, n, den]) => ds(lb, d, c, n, roll(n, den)))
     .concat(series.map(([lb, , c, n, den]) => tr(lb, roll(n, den), c)));
   const scales = baseScales(true);
-  scales.y.min = 0; scales.y.max = 50; scales.y.ticks.stepSize = 10;
+  scales.y.min = 0; scales.y.max = Math.max(50, Math.ceil(Math.max(...[clickR, doneR, easyR || []].flat().filter(v => v != null)) / 10) * 10); scales.y.ticks.stepSize = 10;   // 최고값이 50% 넘으면 상한 자동 확장
   scales.x.ticks.maxRotation = 0; scales.x.ticks.autoSkip = true; scales.x.ticks.maxTicksLimit = dense ? 10 : 8;
   CHARTS['c_as_daily'] = new Chart(ctx, {
     type: 'line',
