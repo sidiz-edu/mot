@@ -3653,7 +3653,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">정품등록 건수<span class="src src-looker" title="Looker Studio 정품등록 완료 · 일별 / 주별(월~일)">Looker</span></div>
-              <div class="card-sub">정품등록 완료 건수 · 일별 = 막대 + 굵은 선(7일 평균), 빨간 세로줄 = 주말(토·일) · 노란 음영 = 정품등록 카드 시범운영 (서울·경인, 시공기사님 전달, 9/16~10월 중순 · 10,000장)</div>
+              <div class="card-sub">정품등록 완료 건수 · 일별 = 막대 + 굵은 선(7일 평균), 빨간 세로줄 = 주말(토·일) · 노란 음영 = 정품등록 카드 시범운영 (서울·경인, 시공기사님 전달, 9/16~10월 중순 · 10,000장) · 보라 점선 = 12/18 정품등록 시리얼 입력 방식 변경</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
               <div class="seg" id="pr-mode" role="tablist" aria-label="정품등록 보기 단위">
@@ -7352,6 +7352,9 @@ function renderCmpCount() {
 const PROD_REG_EVENTS = [
   { from: [9, 16], to: [10, 15], label: '정품등록 카드 시범운영 (서울·경인 · 9/16~10월 중순)' },   // 노정빈 '정품등록 카드 서울·경인 시범운영 리뷰'
 ];
+const PROD_REG_LINES = [
+  { date: [12, 18], label: '시리얼 입력 방식 변경' },
+];
 function prodRegMarks(daily) {
   const md = (m, d) => m * 100 + d;
   if (daily) {
@@ -7396,6 +7399,21 @@ Chart.register({
         ctx.fillText('정품등록 카드', (x0 + x1) / 2, a.top + 2);
         ctx.font = '600 9.5px Pretendard Variable, Pretendard, sans-serif';
         ctx.fillText('시범운영', (x0 + x1) / 2, a.top + 15);
+      });
+      // 개선 시점 = 보라 점선 (일별: 그날, 주별: 그 날이 든 주)
+      const md = (m, d) => m * 100 + d;
+      PROD_REG_LINES.forEach(e => {
+        const t = md(...e.date);
+        let i = -1;
+        if (daily) i = DATA.regDaily.dates.findIndex(s => md(...s.split('/').map(Number)) === t);
+        else DATA.funnel.periods.forEach((p, k) => { const n = (p.match(/\d+/g) || []).map(Number); if (n.length >= 4 && md(n[0], n[1]) <= t && md(n[2], n[3]) >= t) i = k; });
+        if (i < 0) return;
+        const px = x.getPixelForValue(i);
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.85)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#6d28d9'; ctx.font = '700 10.5px Pretendard Variable, Pretendard, sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+        ctx.fillText(`${e.date[0]}/${e.date[1]} ${e.label}`, px - 4, a.top + 2);
       });
       ctx.restore();
     }
