@@ -419,8 +419,8 @@ button { font-family: inherit; cursor: pointer; }
 .asd-d { font-size: 11px; color: var(--ink-3); }
 .asd-d b { font-weight: 700; }
 /* AS 신청 사유 */
-:root { --asr-1:#2a78d6; --asr-2:#eb6834; --asr-3:#1baf7a; --asr-4:#eda100; --asr-5:#e87ba4; --asr-6:#008300; --asr-new:#7b4fc4; }
-html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --asr-4:#c98500; --asr-5:#d55181; --asr-6:#008300; --asr-new:#a07ee0; }
+:root { --asr-1:#2a78d6; --asr-2:#eb6834; --asr-3:#1baf7a; --asr-4:#eda100; --asr-5:#e87ba4; --asr-6:#008300; --asr-7:#17a2b8; --asr-8:#9c6b30; --asr-9:#6b7a99; --asr-10:#b8a300; --asr-new:#7b4fc4; }
+html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --asr-4:#c98500; --asr-5:#d55181; --asr-6:#008300; --asr-7:#1fb3cc; --asr-8:#b07c3c; --asr-9:#8592ad; --asr-10:#c9b31a; --asr-new:#a07ee0; }
 .asr-new-tbl td small { display:block; color: var(--ink-3); font-size: 10.5px; }
 .asr-new-tbl td.asr-hd small { display:inline; margin-left:6px; }
 .asd-sub-title { margin: 14px 0 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
@@ -3692,7 +3692,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
         <div class="card-head">
           <div>
             <div class="card-title">AS 신청 사유 — 주별 구성비<span class="src src-looker" title="Looker Studio 'AS 신청 완료 현황' 표 · 고객이 웹에서 고른 값">Looker</span></div>
-            <div class="card-sub">고객이 웹에서 고른 값 (ERP 실제 조치 내용 아님) · AS 신청 완료 건 기준 · 월~일 주별 100% 막대 · 상위 6개 항목 + 그 외 (증상은 12월 새로 생긴 선택지를 보라색으로 따로 묶음) · 점선 = 10/28 신청 절차 개선(6→4단계), 12/5 부위·증상 선택지 추가(AA1·AA2 코드)</div>
+            <div class="card-sub">고객이 웹에서 고른 값 (ERP 실제 조치 내용 아님) · AS 신청 완료 건 기준 · 월~일 주별 100% 막대 · 부위는 전체 10개, 증상은 상위 10개 + 그 외 (아래 월별 표는 전 항목) (증상은 12월 새로 생긴 선택지를 보라색으로 따로 묶음) · 점선 = 10/28 신청 절차 개선(6→4단계), 12/5 부위·증상 선택지 추가(AA1·AA2 코드)</div>
           </div>
           <div class="seg asr-seg" id="asr-dim" role="tablist" aria-label="신청 사유 기준">
             <button class="seg-btn active" data-dim="part">부위</button>
@@ -6866,17 +6866,17 @@ function renderAsReason() {
   renderAsrNew();
   const cats = dim === 'part' ? R.parts : R.issues;
   const W = R.weeks, M = R.months, wm = W[dim], mm = M[dim];
-  const pal = [1, 2, 3, 4, 5, 6].map(i => cssVar('--asr-' + i));
+  const pal = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => cssVar('--asr-' + i));
   const pct = (n, d) => d ? Math.round(n / d * 1000) / 10 : null;
-  const TOP = 6;
   const NEW = dim === 'issue' ? asrNewIdx() : [];          // 12월 새 증상 선택지 (주별 그래프에서 따로 묶음)
-  const restIdx = cats.map((_, j) => j).filter(j => j >= TOP && !NEW.includes(j));
+  const topIdx = cats.map((_, j) => j).filter(j => !NEW.includes(j)).slice(0, pal.length);   // 부위 = 전체, 증상 = 상위 10개
+  const restIdx = cats.map((_, j) => j).filter(j => !NEW.includes(j) && !topIdx.includes(j));
 
   // 범례
   const lg = document.getElementById('asr-legend');
-  if (lg) lg.innerHTML = cats.slice(0, TOP).map((c, k) => `<span class="lg-chip"><i style="background:${pal[k]}"></i>${c}</span>`).join('')
+  if (lg) lg.innerHTML = topIdx.map((j, k) => `<span class="lg-chip"><i style="background:${pal[k]}"></i>${cats[j]}</span>`).join('')
     + (NEW.length ? `<span class="lg-chip"><i style="background:${cssVar('--asr-new')}"></i>신규 선택지 ${NEW.length}개</span>` : '')
-    + (restIdx.length ? `<span class="lg-chip"><i style="background:${cssVar('--ink-4')}"></i>그 외 ${restIdx.length}개 항목</span>` : '');
+    + (restIdx.length ? `<span class="lg-chip" title="${restIdx.map(j => cats[j]).join(', ')}"><i style="background:${cssVar('--ink-4')}"></i>그 외 ${restIdx.length}개 항목</span>` : '');
   const last = W.start.length - 1;
   const foot = document.getElementById('asr-week-foot');
   if (foot) foot.textContent = `비중 = 그 주 신청 완료 대비 · 주별 신청 완료 ${Math.min(...W.total.slice(0, last))}~${Math.max(...W.total)}건`
@@ -6905,7 +6905,7 @@ function renderAsReason() {
       }
     };
     const sumIdx = (r, idx) => idx.reduce((s, j) => s + r[j], 0);
-    const series = cats.slice(0, TOP).map((c, k) => ({ label: c, num: wm.map(r => r[k]), color: pal[k] }))
+    const series = topIdx.map((j, k) => ({ label: cats[j], num: wm.map(r => r[j]), color: pal[k] }))
       .concat(NEW.length ? [{ label: `신규 선택지 ${NEW.length}개`, num: wm.map(r => sumIdx(r, NEW)), color: cssVar('--asr-new') }] : [])
       .concat(restIdx.length ? [{ label: `그 외 ${restIdx.length}개`, num: wm.map(r => sumIdx(r, restIdx)), color: cssVar('--ink-4') }] : []);
     const datasets = series.map(s => ({
@@ -6966,7 +6966,7 @@ function renderAsrTable(dim) {
   const tint = src === 'erp' ? COLORS.accent : ASR_SRC.web.color;
   const tb = document.getElementById('asr-tbl');
   if (tb) {
-    const SHOW = src === 'erp' ? cats.length : 10;
+    const SHOW = cats.length;   // 전 항목 표시 (그 외로 묶지 않음)
     const allTot = M.total.reduce((a, b) => a + b, 0);
     const colTot = cats.map((_, j) => mm.reduce((s, r) => s + r[j], 0));
     const NEW = src === 'web' && dim === 'issue' ? asrNewIdx() : [];   // 12월 신규 선택지는 '그 외'에서 빼서 따로
