@@ -429,7 +429,8 @@ html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --a
 .asr-tbl tr.asr-new-head td { color: var(--asr-new); font-weight: 700; font-size: 11.5px; padding-top: 12px; border-top: 1px solid var(--border); }
 .asr-tbl tr.asr-new-row td.asr-hd { padding-left: 16px; }
 .asr-tbl tr.asr-new-sum td { font-weight: 600; }
-.asr-seg .seg-btn { padding: 5px 12px; font-size: 12px; }
+.asr-seg { flex-shrink: 0; }
+.asr-seg .seg-btn { padding: 5px 12px; font-size: 12px; white-space: nowrap; }
 .asr-months { display: flex; flex-wrap: wrap; gap: 4px; }
 .asr-months .seg-btn { border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px; font-size: 12px; background: var(--surface); }
 .asr-months .seg-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -6937,6 +6938,7 @@ function renderAsReason() {
         plugins: {
           valueLabels: { enabled: false },
           tooltip: {
+            itemSort: (a, b) => b.datasetIndex - a.datasetIndex,   // 막대에 쌓인 순서(위→아래)대로
             callbacks: {
               title: items => { const i = items[0].dataIndex; return `${W.start[i]}~${W.end[i]} · 신청 완료 ${W.total[i].toLocaleString()}건`; },
               label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '-' : c.parsed.y.toFixed(1) + '%'} (${c.dataset._num[c.dataIndex]}건)`
