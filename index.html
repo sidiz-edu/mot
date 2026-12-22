@@ -477,6 +477,17 @@ html[data-theme="dark"] { --asr-1:#3987e5; --asr-2:#d95926; --asr-3:#199e70; --a
 .src-looker { background: #F0EBF8; color: #5E3D8A; border-color: #D9C6F0; }
 .src-erp { background: var(--accent-soft); color: var(--accent-ink); border-color: rgba(45, 91, 227, 0.25); }
 html[data-theme="dark"] .src-looker { background: #2A2238; color: #CBB5EE; border-color: #4A3A66; }
+.src-cc { background: #FFF4E5; color: #9A5B00; border-color: #F5D9A8; }
+html[data-theme="dark"] .src-cc { background: #3A2C14; color: #F2C27A; border-color: #5C4520; }
+.ig-ins { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 7px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.ig-ins b { color: var(--ink); }
+.ig-corr { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ig-corr td { padding: 8px 6px; border-bottom: 1px solid var(--border); }
+.ig-corr .bar { height: 8px; border-radius: 4px; background: var(--accent); }
+.ig-corr .r { text-align: right; font-weight: 700; width: 44px; }
+table.t.ig-tbl thead th, table.t.ig-tbl tbody td { padding: 7px 10px; white-space: nowrap; text-align: right; }
+table.t.ig-tbl thead th:first-child, table.t.ig-tbl tbody td:first-child { text-align: left; }
+table.t.ig-tbl td.hl { background: var(--accent-soft); font-weight: 700; }
 .src-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
 .src-legend > span { display: inline-flex; align-items: center; }
 /* 신청 사유·제품 TOP — 출처 전환 (웹 신청 Looker / 실제 AS ERP) */
@@ -2518,6 +2529,11 @@ table.t               { font-size: 14px; }
           <span>AS 조치 현황</span>
           <span class="sb-count">11월</span>
         </button>
+        <button class="sb-item" data-tab="4">
+          <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+          <span>통합 분석</span>
+          <span class="sb-count">월</span>
+        </button>
       </div>
     </div>
 
@@ -4262,6 +4278,64 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
       </div>
 
       <!-- 데이터 출처 -->
+    </section>
+
+    <section class="page section" id="sec-integ" data-screen-label="04 통합 분석">
+      <div class="page-head">
+        <div class="page-h-left">
+          <div class="page-eyebrow">Integrated · Demand × Channel × Resolution</div>
+          <h1 class="page-title">통합 분석</h1>
+          <div class="page-sub">AS 수요(웹 조회·전화·챗봇·게시판)와 처리 결과(ERP)·비용을 한 화면에서 비교 · 다른 탭의 데이터를 그대로 이어 붙여 자동 계산</div>
+          <div class="src-legend"><span>데이터 출처</span><span><span class="src src-looker lead">Looker</span>웹 메인 조회·신청 완료 (일별)</span><span><span class="src src-erp lead">ERP</span>자사몰 AS 접수·전국 AS 진행·N차·조치기간 (월별)</span><span><span class="src src-cc lead">CC</span>컨택센터 청구 (유선·해피톡·게시판·용역료, 월별)</span></div>
+        </div>
+      </div>
+      <div class="kpi-row" id="ig-kpis"></div>
+      <div class="card">
+        <div class="card-head"><div>
+          <div class="card-title">한눈에 보는 인사이트</div>
+          <div class="card-sub">아래 그래프·표의 숫자로 자동 작성 · 상관계수는 1에 가까울수록 같이 움직임 (같이 움직인다고 원인이 증명되는 것은 아님)</div>
+        </div></div>
+        <ul class="ig-ins" id="ig-ins"></ul>
+      </div>
+      <div class="grid-2 mt-16" style="grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr)">
+        <div class="card">
+          <div class="card-head"><div>
+            <div class="card-title">수요 지표 함께 보기 — 4월 = 100</div>
+            <div class="card-sub">각 지표를 4월 값 100으로 맞춰 같은 축에 표시 · 메인 조회는 하루 평균, 나머지는 월 건수(근무일 보정 없음) · 같은 모양이면 같은 수요를 보고 있는 것</div>
+          </div></div>
+          <div class="chart-box" style="height:300px"><canvas id="c_ig_index"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div>
+            <div class="card-title">메인 조회와 같이 움직이는 지표</div>
+            <div class="card-sub">월별 상관계수 (메인 조회 하루 평균 기준, 컨택센터 자료가 있는 완성된 달)</div>
+          </div></div>
+          <div id="ig-corr"></div>
+        </div>
+      </div>
+      <div class="grid-2 mt-16" style="grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr)">
+        <div class="card">
+          <div class="card-head"><div>
+            <div class="card-title">AS 접수 채널 구성과 웹 비중</div>
+            <div class="card-sub">막대 = 채널별 월 건수 (자사몰 = 웹 신청이 ERP에 들어온 건, 유선 = CTI 통화, 해피톡 챗봇, 외부몰 게시판) · 선 = 웹 비중(자사몰 ÷ 4채널, 오른쪽 축) · 계절에 따라 전체 수요가 변해도 비중으로 개선 효과를 봄</div>
+          </div></div>
+          <div class="chart-box" style="height:300px"><canvas id="c_ig_mix"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div>
+            <div class="card-title">요일별 패턴</div>
+            <div class="card-sub">하루 평균 메인 조회(막대)와 신청 완료(선, 오른쪽 축) · 3/16 이후 전체 · 유선 일별 콜 수를 받으면 같이 표시 예정</div>
+          </div></div>
+          <div class="chart-box" style="height:300px"><canvas id="c_ig_week"></canvas></div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-head"><div>
+          <div class="card-title">월별 통합표</div>
+          <div class="card-sub">* = 일부 기간 (3월은 3/16~, 이번 달은 Looker 최신일까지) · — = 아직 자료 없음 · 용역료는 AS 관련 4채널 합계</div>
+        </div></div>
+        <div class="tbl-wrap"><table class="t ig-tbl" id="ig-tbl"></table></div>
+      </div>
     </section>
 
   </div>
@@ -7479,6 +7553,113 @@ document.addEventListener('click', e => {
   window.__prMode = b.dataset.m; renderProdReg();
 });
 
+// ---- 통합 분석: 다른 탭의 DATA를 월 단위로 이어 붙임 ----
+function igMonths() {
+  const CD = DATA.contactDetail, A = DATA.asDaily, row = n => (CD.rows.find(r => r.name === n) || {}).counts || [];
+  const cti = row('유선 - 전화통화 (CTI)'), hap = row('모바일 - AI챗봇 (해피톡)'), brd = row('외부쇼핑몰 (게시판)'), mall = row('AS접수 (자사몰)');
+  const web = {};
+  A.dates.forEach((d, i) => { const m = +d.split('/')[0], o = web[m] = web[m] || { view: 0, click: 0, done: 0, days: 0, last: d }; o.view += A.view[i]; o.click += A.click[i]; o.done += A.done[i]; o.days++; o.last = d; });
+  const lastM = Math.max(...Object.keys(web).map(Number));
+  const out = [];
+  for (let m = 3; m <= lastM; m++) {
+    const k = CD.months.indexOf(`26.${m}월`), e = DATA.natMonths.indexOf(`2026-${String(m).padStart(2, '0')}`), w = web[m] || {};
+    const dim = new Date(2026, m, 0).getDate(), v = x => (k >= 0 && x[k] != null ? x[k] : null);
+    const o = { m, label: `${m}월`, partial: m === 3 || (w.days || 0) < dim, view: w.view, viewD: w.days ? w.view / w.days : null, done: w.done, days: w.days,
+      cti: v(cti), hap: v(hap), brd: v(brd), mall: v(mall), cost: k >= 0 ? DATA.contactDetail.asTotals.amounts[k] : null,
+      erp: e >= 0 ? DATA.natCount[e] : null, nN: e >= 0 ? DATA.natN[e] : null, nDays: e >= 0 ? DATA.natDays[e] : null };
+    o.total = [o.mall, o.cti, o.hap, o.brd].every(x => x != null) ? o.mall + o.cti + o.hap + o.brd : null;
+    o.share = o.total ? o.mall / o.total * 100 : null;
+    if (o.partial) o.label += '*';
+    out.push(o);
+  }
+  return out;
+}
+function igCorr(x, y) {
+  const n = x.length, mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
+  let s = 0, sx = 0, sy = 0; x.forEach((v, i) => { s += (v - mx) * (y[i] - my); sx += (v - mx) ** 2; sy += (y[i] - my) ** 2; });
+  return sx && sy ? s / Math.sqrt(sx * sy) : null;
+}
+function renderInteg() {
+  if (!document.getElementById('sec-integ') || !DATA.contactDetail || !DATA.asDaily) return;
+  const M = igMonths(), full = M.filter(o => !o.partial && o.total != null);
+  const fmt = v => v == null ? '—' : Math.round(v).toLocaleString();
+  const cur = full[full.length - 1], prev = full[full.length - 2];
+  const A = DATA.asDaily, wdOf = d => { const [m, dd] = d.split('/').map(Number); return (new Date(2026, m - 1, dd).getDay() + 6) % 7; };   // 0 = 월
+  const wv = Array(7).fill(0), wd = Array(7).fill(0), wn = Array(7).fill(0);
+  A.dates.forEach((d, i) => { const w = wdOf(d); wv[w] += A.view[i]; wd[w] += A.done[i]; wn[w]++; });
+  const avgV = wv.map((v, i) => v / wn[i]), avgD = wd.map((v, i) => v / wn[i]);
+  const top = A.dates.map((d, i) => [d, A.view[i]]).sort((a, b) => b[1] - a[1]).slice(0, 30), topMon = top.filter(([d]) => wdOf(d) === 0).length;
+  const corrs = [['유선 전화 (CTI)', 'cti'], ['자사몰 AS 접수 (ERP)', 'mall'], ['웹 신청 완료 (Looker)', 'done'], ['ERP 전국 AS 진행', 'erp'], ['해피톡 챗봇', 'hap'], ['외부몰 게시판', 'brd']]
+    .map(([n, k]) => [n, igCorr(full.map(o => o.viewD), full.map(o => o[k]))]).filter(c => c[1] != null);
+
+  // KPI
+  const kp = document.getElementById('ig-kpis');
+  if (kp && cur && prev) {
+    const card = (cls, label, comp, num, unit, d, dUnit, good) => `<div class="kpi ${cls}"><div class="kpi-top"><div class="kpi-label"><span class="dot"></span>${label}</div><div class="kpi-goal">${comp}</div></div>
+      <div class="kpi-num">${num}<span class="kpi-unit">${unit}</span></div><div class="kpi-foot"><span class="kpi-trend ${d === 0 ? 'neu' : (d > 0) === good ? 'up' : 'down'}">${d > 0 ? '▲' : d < 0 ? '▼' : '–'} ${Math.abs(d).toFixed(1)}${dUnit}</span><span class="kpi-comp">전월(${prev.label}) 대비</span></div></div>`;
+    kp.innerHTML = card('is-accent', `웹 비중 · ${cur.label}`, '자사몰 ÷ 4채널', cur.share.toFixed(1), '%', cur.share - prev.share, '%p', true)
+      + card('', `전체 AS 수요 · ${cur.label}`, '4채널 접수 합', cur.total.toLocaleString(), '건', (cur.total / prev.total - 1) * 100, '%', false)
+      + card('is-warn', `메인 조회 · ${cur.label}`, '하루 평균', Math.round(cur.viewD).toLocaleString(), '회', (cur.viewD / prev.viewD - 1) * 100, '%', false)
+      + card('is-pos', '월요일 집중', '하루 평균 조회', (avgV[0] / avgV[5]).toFixed(1), '배', 0, '', true).replace(/<span class="kpi-trend[^]*?<\/span><span class="kpi-comp">[^<]*<\/span>/, `<span class="kpi-comp">토요일 대비 · 조회 많은 30일 중 월요일 ${topMon}일</span>`);
+  }
+
+  // 인사이트
+  const ins = document.getElementById('ig-ins');
+  if (ins && cur) {
+    const pk = full.reduce((a, b) => (b.viewD > a.viewD ? b : a)), lo = full.reduce((a, b) => (b.viewD < a.viewD ? b : a));
+    const c = Object.fromEntries(corrs.map(([n, r]) => [n, r]));
+    const first = full[0];
+    ins.innerHTML = [
+      `메인 조회가 튀는 날은 대부분 <b>월요일</b>입니다. 조회 많은 30일 중 ${topMon}일이 월요일이고, 하루 평균 조회는 월 ${Math.round(avgV[0])}회 vs 토 ${Math.round(avgV[5])}회, 신청 완료도 월 ${avgD[0].toFixed(1)}건 vs 토 ${avgD[5].toFixed(1)}건으로 같이 움직입니다. → 주말에 생긴 문제를 월요일에 몰아서 신청하는 <b>실제 수요</b>.`,
+      `월별 메인 조회는 유선 전화(r=${c['유선 전화 (CTI)'].toFixed(2)})·자사몰 AS 접수(r=${c['자사몰 AS 접수 (ERP)'].toFixed(2)})와 거의 같은 모양입니다. 조회가 늘 때 전화가 줄어드는 채널 이동이 아니라 <b>AS 수요 자체가 계절에 따라 커졌다 작아짐</b> (정점 ${pk.label} 하루 ${Math.round(pk.viewD)}회, 최저 ${lo.label} ${Math.round(lo.viewD)}회).`,
+      `그래서 웹 건수만으로는 개선 효과를 말하기 어렵고, <b>웹 비중</b>으로 봐야 합니다. 웹 비중은 ${first.label} ${first.share.toFixed(1)}% → ${cur.label} ${cur.share.toFixed(1)}%` + (Math.max(...full.map(o => o.share)) - Math.min(...full.map(o => o.share)) < 3 ? `로 <b>${Math.min(...full.map(o => o.share)).toFixed(1)}~${Math.max(...full.map(o => o.share)).toFixed(1)}% 안에서 거의 그대로</b> — 웹 신청이 늘어난 달은 전화도 같이 늘어, 전화에서 웹으로 옮겨 가는 흐름은 아직 뚜렷하지 않음.` : ` (4채널 합 ${first.total.toLocaleString()} → ${cur.total.toLocaleString()}건).`),
+      `${cur.label}: 메인 조회 하루 ${Math.round(cur.viewD)}회(전월 ${(cur.viewD / prev.viewD * 100 - 100).toFixed(1)}%), 유선 ${cur.cti.toLocaleString()}건(${(cur.cti / prev.cti * 100 - 100).toFixed(1)}%)인데 웹 신청 완료는 ${cur.done.toLocaleString()}건(${(cur.done / prev.done * 100 - 100).toFixed(1)}%) — 수요가 줄어든 달에 웹 완료가 덜 줄었다면 절차 개선(10/28) 효과의 근거.`,
+    ].map(s => `<li>${s}</li>`).join('');
+  }
+
+  // 상관계수 표
+  const cb = document.getElementById('ig-corr');
+  if (cb) cb.innerHTML = `<table class="ig-corr">${corrs.sort((a, b) => b[1] - a[1]).map(([n, r]) => `<tr><td>${n}</td><td style="width:45%"><div class="bar" style="width:${Math.max(0, r) * 100}%;opacity:${0.35 + Math.max(0, r) * 0.65}"></div></td><td class="r">${r.toFixed(2)}</td></tr>`).join('')}</table>
+    <div style="font-size:11.5px;color:var(--ink-3);margin-top:8px">${full[0].label}~${cur.label} ${full.length}개월 · 표본이 작아 참고용</div>`;
+
+  const mk = (id, cfg) => { const el = document.getElementById(id); if (!el) return; if (CHARTS[id]) { try { CHARTS[id].destroy(); } catch (e) {} } CHARTS[id] = new Chart(el.getContext('2d'), cfg); };
+  // 지수 그래프 (4월 = 100)
+  const base = M.find(o => o.m === 4) || full[0], idxOf = (o, k) => o[k] != null && base[k] ? Math.round(o[k] / base[k] * 1000) / 10 : null;
+  const IX = [['메인 조회 (하루 평균)', 'viewD', COLORS.ink, 3], ['유선 전화', 'cti', '#E8743B', 2], ['자사몰 AS 접수', 'mall', COLORS.accent, 2], ['웹 신청 완료', 'done', '#7B4FC4', 2], ['ERP 전국 AS 진행', 'erp', '#1BAF7A', 2], ['해피톡', 'hap', '#B8A300', 1.5]];
+  const lm = M.filter(o => o.m >= 4);
+  const si = baseScales(false); si.y.ticks.callback = v => v; delete si.y.ticks.stepSize;
+  mk('c_ig_index', { type: 'line', data: { labels: lm.map(o => o.label), datasets: IX.map(([l, k, c, w]) => ({ label: l, data: lm.map(o => idxOf(o, k)), _raw: lm.map(o => o[k]), borderColor: c, backgroundColor: c, borderWidth: w, pointRadius: 2.5, tension: 0.3, spanGaps: false })) },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' }, scales: si,
+      plugins: { valueLabels: { enabled: false }, legend: { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '—' : c.parsed.y.toFixed(0)} (${c.dataset._raw[c.dataIndex] == null ? '—' : Math.round(c.dataset._raw[c.dataIndex]).toLocaleString()})` } } } } });
+  // 채널 구성 + 웹 비중
+  const cm = M.filter(o => o.total != null);
+  const sm = baseScales(false); sm.x.stacked = true; sm.y.stacked = true;
+  sm.y2 = { position: 'right', min: 0, max: 40, grid: { display: false }, border: { display: false }, ticks: { color: COLORS.tick, font: { size: 11 }, callback: v => v + '%' } };
+  const CH = [['자사몰 (웹)', 'mall', COLORS.accent], ['유선 전화', 'cti', '#E8743B'], ['해피톡', 'hap', '#B8A300'], ['외부몰 게시판', 'brd', '#9AA3B2']];
+  mk('c_ig_mix', { data: { labels: cm.map(o => o.label), datasets: [{ type: 'line', label: '웹 비중', data: cm.map(o => Math.round(o.share * 10) / 10), yAxisID: 'y2', borderColor: COLORS.ink, backgroundColor: COLORS.ink, borderWidth: 2.5, pointRadius: 3, tension: 0.3, order: 0 }]
+      .concat(CH.map(([l, k, c]) => ({ type: 'bar', label: l, data: cm.map(o => o[k]), backgroundColor: hexToRgba(c, 0.8), stack: 's', order: 1, maxBarThickness: 34 }))) },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' }, scales: sm,
+      plugins: { valueLabels: { enabled: false }, legend: { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } },
+        tooltip: { itemSort: (a, b) => b.datasetIndex - a.datasetIndex, callbacks: { label: c => ` ${c.dataset.label}: ${c.dataset.yAxisID === 'y2' ? c.parsed.y.toFixed(1) + '%' : c.parsed.y.toLocaleString() + '건'}`, footer: it => `4채널 합 ${cm[it[0].dataIndex].total.toLocaleString()}건` } } } } });
+  // 요일 패턴
+  const sw = baseScales(false);
+  sw.y2 = { position: 'right', min: 0, grid: { display: false }, border: { display: false }, ticks: { color: COLORS.tick, font: { size: 11 }, callback: v => v + '건' } };
+  mk('c_ig_week', { data: { labels: ['월', '화', '수', '목', '금', '토', '일'], datasets: [
+      { type: 'line', label: '신청 완료 (하루 평균)', data: avgD.map(v => Math.round(v * 10) / 10), yAxisID: 'y2', borderColor: '#7B4FC4', backgroundColor: '#7B4FC4', borderWidth: 2.5, pointRadius: 3, tension: 0.3, order: 0 },
+      { type: 'bar', label: '메인 조회 (하루 평균)', data: avgV.map(Math.round), backgroundColor: avgV.map((_, i) => hexToRgba(i >= 5 ? '#E24B4A' : COLORS.accent, i === 0 ? 0.9 : 0.45)), borderRadius: 4, order: 1, maxBarThickness: 36 }] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' }, scales: sw,
+      plugins: { valueLabels: { enabled: false }, legend: { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } } } } });
+
+  // 월별 통합표
+  const tb = document.getElementById('ig-tbl');
+  if (tb) {
+    const cols = [['월', o => o.label], ['메인 조회 (하루)', o => fmt(o.viewD)], ['웹 신청 완료', o => fmt(o.done)], ['자사몰 AS 접수', o => fmt(o.mall)], ['유선 전화', o => fmt(o.cti)], ['해피톡', o => fmt(o.hap)], ['외부몰 게시판', o => fmt(o.brd)],
+      ['4채널 합', o => fmt(o.total)], ['웹 비중', o => o.share == null ? '—' : o.share.toFixed(1) + '%', true], ['ERP 전국 진행', o => fmt(o.erp)], ['N차율', o => o.nN == null ? '—' : o.nN.toFixed(1) + '%'], ['평균 조치기간', o => o.nDays == null ? '—' : o.nDays.toFixed(2) + '일'], ['AS 용역료 (만원)', o => o.cost == null ? '—' : Math.round(o.cost / 10000).toLocaleString()]];
+    tb.innerHTML = `<thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${M.map(o => `<tr>${cols.map(c => `<td${c[2] ? ' class="hl"' : ''}>${c[1](o)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  }
+}
+
 // ---- Section 2 charts ----
 function renderSec2() {
   const F = DATA.funnel;
@@ -8394,6 +8575,7 @@ document.querySelectorAll('[id^="view-"], [id^="cost-"], [id^="cost-sub-"]').for
 renderKpis();
 renderSec1();
 renderSec2();
+renderInteg();
 renderSec3();
 renderTeams();
 renderChannels();
@@ -8441,7 +8623,7 @@ document.querySelectorAll('.section').forEach(s => {
 __hiddenViews.forEach(el => { el.style.display = 'none'; });
 
 // ---- Tab switching ----
-const TAB_TITLES = ['Overview', 'AS 신청 페이지', '시디즈 AS 조치 현황', '컨택센터 용역료'];
+const TAB_TITLES = ['Overview', 'AS 신청 페이지', '컨택센터 용역료', '시디즈 AS 조치 현황', '통합 분석'];
 function reflowChartsIn(rootEl) {
   rootEl.querySelectorAll('canvas').forEach(cv => {
     cv.style.width = '';
@@ -8463,7 +8645,7 @@ function reflowChartsIn(rootEl) {
   setTimeout(doResize, 80);
 }
 
-const SECTION_IDS = ['ov-page', 'sec-funnel', 'sec-cost', 'sec-as'];
+const SECTION_IDS = ['ov-page', 'sec-funnel', 'sec-cost', 'sec-as', 'sec-integ'];
 
 function gotoTab(idx) {
   document.querySelectorAll('.sb-item[data-tab]').forEach(b => b.classList.toggle('active', +b.dataset.tab === idx));
@@ -8556,6 +8738,7 @@ function rebuildAll() {
   renderKpis();
   renderSec1();
   renderSec2();
+  renderInteg();
   renderSec3();
   renderTeams();
   renderChannels();
