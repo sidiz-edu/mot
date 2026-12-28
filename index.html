@@ -3869,7 +3869,6 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
         </div>
         <div class="seg" role="tablist" aria-label="용역료 보기">
           <button class="seg-btn active" data-cost="1">AS 접수 흐름</button>
-          <button class="seg-btn" data-cost="3">추이 그래프</button>
           <button class="seg-btn" data-cost="0">운영 개요</button>
           <button class="seg-btn" data-cost="2">CS 용역료 정리</button>
           <button class="seg-btn" data-cost="4">1577-5674</button>
@@ -3940,6 +3939,65 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
             <div id="sankey-month-sel" style="display:flex;gap:6px;flex-wrap:wrap"></div>
           </div>
           <div id="sankey-host"></div>
+        </div>
+
+        <!-- 추이 그래프 (흐름도 바로 아래) -->
+        <div id="cost-sub-0">
+
+          <!-- 공용 범례 -->
+          <div class="lg-row mt-16" style="justify-content:center;gap:20px;padding:8px 12px;background:var(--surface-2);border-radius:8px;border:1px solid var(--border)">
+            <div id="lg-contact-ratio" class="lg-row" style="margin:0;gap:16px"></div>
+          </div>
+
+          <!-- 상담 3채널 -->
+          <div class="card mt-8">
+            <div class="card-head">
+              <div><div class="card-title">인입 채널 건수 비율 추이</div><div class="card-sub">유선·모바일·게시판_AS + 자사몰 합계 기준 · 실선 26년</div></div>
+            </div>
+            <div class="chart-box h-260"><canvas id="c_contact_ratio_line"></canvas></div>
+          </div>
+
+          <!-- CS 용역료 YoY -->
+          <div class="lg-row mt-16" style="justify-content:center;gap:20px;padding:8px 12px;background:var(--surface-2);border-radius:8px;border:1px solid var(--border)">
+            <span class="lg-chip"><i style="background:#90EE90"></i>AS상담 - 유선 - 전화통화 (CTI)</span>
+            <span class="lg-chip"><i style="background:#D4FF00"></i>AS상담 - 모바일 - AI챗봇 (해피톡)</span>
+            <span class="lg-chip"><i style="background:#7D9B6A"></i>AS상담 - 외부쇼핑몰 (게시판)</span>
+            <span class="lg-chip"><i style="background:#48B47A"></i>접수 (AS) — 자사몰 외</span>
+            <span class="lg-chip"><i style="background:#003EFF"></i>AS접수 - 자사몰<span class="src src-erp" title="ERP 홈페이지 의뢰 건수 (사용자 직접 입력)">ERP</span></span>
+          </div>
+          <div class="grid-2 mt-8">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">월별 AS 관련 총 용역료</div>
+                  <div class="card-sub">총합계 = 상담_AS합계 + 접수(AS) · AS접수 - 자사몰 별도 표시 · 단위: 만원 · 26년</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="c_cs_total"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">월별 AS 관련 총 건수</div>
+                  <div class="card-sub">총합계 = 상담_AS합계 + 접수(AS) · AS접수 - 자사몰 별도 표시 · 단위: 건 · 26년</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="c_cs_total_count"></canvas></div>
+            </div>
+          </div>
+          <!-- 접수(AS) 채널 비율 -->
+          <div class="card mt-16">
+            <div class="card-head">
+              <div><div class="card-title">접수 (AS) 채널별 비율 추이</div><div class="card-sub">AS접수 - 자사몰 vs 그 외 접수 · 26년 3~11월</div></div>
+              <div class="lg-row" style="margin:0;gap:16px">
+                <span class="lg-chip"><i style="background:#003EFF"></i>AS접수 - 자사몰<span class="src src-erp" title="ERP 홈페이지 의뢰 건수 (사용자 직접 입력)">ERP</span></span>
+                <span class="lg-chip"><i style="background:#48B47A"></i>그 외 접수</span>
+              </div>
+            </div>
+            <div class="chart-box h-260"><canvas id="c_recv_ratio"></canvas></div>
+          </div>
+
+
         </div>
 
         <!-- 26년 청구 내역 통합 상세 -->
@@ -4279,70 +4337,6 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           </div><!-- /ars-canvas -->
           </div><!-- /ars-canvas-outer -->
         </div>
-      </div>
-
-      <!-- view 3 : 추이 그래프 -->
-      <div id="cost-3" style="display:none">
-        <!-- 추이 그래프 콘텐츠 -->
-        <div id="cost-sub-0">
-
-          <!-- 공용 범례 -->
-          <div class="lg-row mt-16" style="justify-content:center;gap:20px;padding:8px 12px;background:var(--surface-2);border-radius:8px;border:1px solid var(--border)">
-            <div id="lg-contact-ratio" class="lg-row" style="margin:0;gap:16px"></div>
-          </div>
-
-          <!-- 상담 3채널 -->
-          <div class="card mt-8">
-            <div class="card-head">
-              <div><div class="card-title">인입 채널 건수 비율 추이</div><div class="card-sub">유선·모바일·게시판_AS + 자사몰 합계 기준 · 실선 26년</div></div>
-            </div>
-            <div class="chart-box h-260"><canvas id="c_contact_ratio_line"></canvas></div>
-          </div>
-
-          <!-- CS 용역료 YoY -->
-          <div class="lg-row mt-16" style="justify-content:center;gap:20px;padding:8px 12px;background:var(--surface-2);border-radius:8px;border:1px solid var(--border)">
-            <span class="lg-chip"><i style="background:#90EE90"></i>AS상담 - 유선 - 전화통화 (CTI)</span>
-            <span class="lg-chip"><i style="background:#D4FF00"></i>AS상담 - 모바일 - AI챗봇 (해피톡)</span>
-            <span class="lg-chip"><i style="background:#7D9B6A"></i>AS상담 - 외부쇼핑몰 (게시판)</span>
-            <span class="lg-chip"><i style="background:#48B47A"></i>접수 (AS) — 자사몰 외</span>
-            <span class="lg-chip"><i style="background:#003EFF"></i>AS접수 - 자사몰<span class="src src-erp" title="ERP 홈페이지 의뢰 건수 (사용자 직접 입력)">ERP</span></span>
-          </div>
-          <div class="grid-2 mt-8">
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">월별 AS 관련 총 용역료</div>
-                  <div class="card-sub">총합계 = 상담_AS합계 + 접수(AS) · AS접수 - 자사몰 별도 표시 · 단위: 만원 · 26년</div>
-                </div>
-              </div>
-              <div class="chart-box"><canvas id="c_cs_total"></canvas></div>
-            </div>
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">월별 AS 관련 총 건수</div>
-                  <div class="card-sub">총합계 = 상담_AS합계 + 접수(AS) · AS접수 - 자사몰 별도 표시 · 단위: 건 · 26년</div>
-                </div>
-              </div>
-              <div class="chart-box"><canvas id="c_cs_total_count"></canvas></div>
-            </div>
-          </div>
-          <!-- 접수(AS) 채널 비율 -->
-          <div class="card mt-16">
-            <div class="card-head">
-              <div><div class="card-title">접수 (AS) 채널별 비율 추이</div><div class="card-sub">AS접수 - 자사몰 vs 그 외 접수 · 26년 3~11월</div></div>
-              <div class="lg-row" style="margin:0;gap:16px">
-                <span class="lg-chip"><i style="background:#003EFF"></i>AS접수 - 자사몰<span class="src src-erp" title="ERP 홈페이지 의뢰 건수 (사용자 직접 입력)">ERP</span></span>
-                <span class="lg-chip"><i style="background:#48B47A"></i>그 외 접수</span>
-              </div>
-            </div>
-            <div class="chart-box h-260"><canvas id="c_recv_ratio"></canvas></div>
-          </div>
-
-
-        </div>
-
-
       </div>
 
       <!-- 데이터 출처 -->
