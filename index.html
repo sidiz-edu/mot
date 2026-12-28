@@ -6826,8 +6826,8 @@ function renderAsDaily() {
     const s = Math.max(0, i - w), e = Math.min(num.length, i + w + 1), dn = sum(den, s, e);
     return dn ? Math.round(sum(num, s, e) / dn * 1000) / 10 : null;
   });
-  const ds = (label, data, color, num, trend) => ({
-    label, data, _num: num, _trend: trend, _color: color,
+  const ds = (label, data, color, num, trend, den, nn, dn) => ({
+    label, data, _num: num, _trend: trend, _color: color, _den: den, _nn: nn, _dn: dn,
     borderColor: dense ? hexToRgba(color, 0.3) : color, backgroundColor: 'transparent', fill: false,
     tension: 0.3, borderWidth: dense ? 1 : 2, pointRadius: dense ? 0 : 1.5, pointHoverRadius: 3,
     pointBackgroundColor: color, pointBorderColor: COLORS.surface, pointBorderWidth: 1,
@@ -6837,10 +6837,10 @@ function renderAsDaily() {
     borderColor: color, backgroundColor: 'transparent', fill: false,
     tension: 0.35, borderWidth: 3, pointRadius: 0, pointHoverRadius: 0,
   });
-  const series = [["'신청하기' 클릭률", clickR, COLORS.accent, A.click, A.view], ['신청 완료율(조회 대비)', doneR, COLORS.pos, A.done, A.view], ['클릭 대비 완료율', cdR, C_CD, A.done, A.click]]
-    .concat(A.easy ? [['이지리페어 클릭률', easyR, COLORS.warn, A.easy, A.click]] : []);
+  const series = [["'신청하기' 클릭률", clickR, COLORS.accent, A.click, A.view, '클릭', '조회'], ['신청 완료율(조회 대비)', doneR, COLORS.pos, A.done, A.view, '완료', '조회'], ['클릭 대비 완료율', cdR, C_CD, A.done, A.click, '완료', '클릭']]
+    .concat(A.easy ? [['이지리페어 클릭률', easyR, COLORS.warn, A.easy, A.click, '이지리페어', '클릭']] : []);
   const viewRoll = A.view.map((_, i) => { const s = Math.max(0, i - 3), e = Math.min(A.view.length, i + 4); return Math.round(sum(A.view, s, e) / (e - s)); });
-  const datasets = series.map(([lb, d, c, n, den]) => ds(lb, d, c, n, roll(n, den)))
+  const datasets = series.map(([lb, d, c, n, den, nn, dn]) => ds(lb, d, c, n, roll(n, den), den, nn, dn))
     .concat(series.map(([lb, , c, n, den]) => tr(lb, roll(n, den), c)));
   datasets.push({ label: '메인 조회 7일 평균', data: viewRoll, yAxisID: 'y2', _fixed: true,
     borderColor: hexToRgba(COLORS.ink, 0.45), backgroundColor: 'transparent', borderDash: [5, 4], borderWidth: 2,
@@ -6868,7 +6868,9 @@ function renderAsDaily() {
               const i = items[0].dataIndex, e = evs.find(v => v.i === i);
               return `${A.dates[i]}(${'일월화수목금토'[new Date(2026, +A.dates[i].split('/')[0] - 1, +A.dates[i].split('/')[1]).getDay()]}) · 메인 조회 ${A.view[i].toLocaleString()}회 (7일 평균 ${viewRoll[i].toLocaleString()}회)` + (e ? `\n▶ ${e.label}` : '');
             },
-            label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '-' : c.parsed.y.toFixed(1) + '%'} (${c.dataset._num[c.dataIndex]}건)` + (c.dataset._trend ? ` · 7일 평균 ${c.dataset._trend[c.dataIndex]}%` : '')
+            label: c => { const d = c.dataset, i = c.dataIndex;
+              return ` ${d.label}: ${c.parsed.y == null ? '-' : c.parsed.y.toFixed(1) + '%'} (${d._nn} ${d._num[i].toLocaleString()} ÷ ${d._dn} ${d._den[i].toLocaleString()})` + (d._trend ? ` · 7일 평균 ${d._trend[i]}%` : ''); },
+            footer: () => ['앞 % = 그날 하루 값(얇은 선) · 7일 평균 = 앞뒤 3일 포함 흐름(굵은 선)', '조회 대비 = 들어온 사람 중 · 클릭 대비 = \'신청하기\' 누른 사람 중']
           }
         }
       }
