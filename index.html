@@ -409,6 +409,27 @@ button { font-family: inherit; cursor: pointer; }
 .chart-box.h-160 { height: 160px; }
 .chart-box.h-130 { height: 130px; }
 .chart-box.h-280 { height: 280px; }
+/* AS 접수 현황표 (컨택센터 청구 상세) */
+.cdt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12px; }
+.cdt th, .cdt td { padding: 8px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; vertical-align: middle; }
+.cdt thead th { background: var(--surface-2); color: var(--ink-3); font-weight: 600; font-size: 11.5px; }
+.cdt thead th.cur { color: var(--ink); font-weight: 800; }
+.cdt td.cur, .cdt th.cur { box-shadow: inset 0 0 0 999px rgba(0, 62, 255, 0.06); }
+.cdt .cdt-name { position: sticky; left: 0; z-index: 2; background: var(--surface); text-align: left; white-space: normal; min-width: 230px; max-width: 260px; border-left: 4px solid var(--c, transparent); box-shadow: 1px 0 0 var(--grid); }
+.cdt thead .cdt-name { z-index: 3; background: var(--surface-2); border-left-color: transparent; }
+.cdt .cdt-name b { display: flex; gap: 6px; align-items: baseline; font-weight: 600; color: var(--ink); font-size: 12.5px; }
+.cdt .cdt-name b i { font-style: normal; font-size: 10px; color: var(--ink-4); min-width: 12px; }
+.cdt .cdt-name small { display: block; margin-top: 2px; padding-left: 18px; font-size: 10.5px; color: var(--ink-3); line-height: 1.4; }
+.cdt .cdt-name small em { font-style: normal; color: var(--ink-4); }
+.cdt .n { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cdt .a { margin-top: 1px; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cdt .cdt-unit { color: var(--ink-2); font-weight: 700; }
+.cdt .cdt-sum { border-left: 1px solid var(--border); }
+.cdt tr.cdt-sec td { text-align: left; font-weight: 700; font-size: 11px; color: var(--ink-2); background: var(--surface-2); padding: 5px 14px; letter-spacing: .06em; }
+.cdt tr.cdt-tot td { background: var(--surface-3); }
+.cdt tr.cdt-tot .n { font-weight: 800; }
+.cdt tr.cdt-grand td { background: var(--surface-3); border-top: 2px solid var(--border-strong); }
+.cdt tbody tr:not(.cdt-sec):hover td { background: var(--surface-2); }
 .asd-evs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 10px; font-size: 11.5px; color: var(--ink-2); }
 .asd-evs span b { display: inline-block; min-width: 16px; margin-right: 4px; padding: 0 4px; border-radius: 4px; background: var(--surface-2); color: var(--ink); font-weight: 700; text-align: center; }
 .asd-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0 0 8px; }
@@ -4006,9 +4027,9 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
         <div class="card mt-16">
           <div class="card-head"><div>
             <div class="card-eyebrow" style="font-size:18px;font-weight:700;color:#111;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">시디즈 AS 접수 현황표</div>
-            <div class="card-title">AS 관련 컨택센터 청구 비용 — 26년 상세</div><div class="card-sub">건당 비용 × 건수 = 청구 금액 · 상담(AS) / 접수(AS) 구분</div></div></div>
+            <div class="card-title">AS 관련 컨택센터 청구 비용 — 26년 상세</div><div class="card-sub">건당 비용 × 건수 = 청구 금액 · 칸마다 위 = 건수, 아래 = 금액(만원, 마우스를 올리면 원 단위) · 파란 열 = 최근 월</div></div></div>
           <div class="tbl-wrap">
-            <table class="t" id="cs_detail_table" style="min-width:1050px">
+            <table class="cdt" id="cs_detail_table">
               <thead id="cs_detail_head"></thead>
               <tbody id="cs_detail_body"></tbody>
             </table>
@@ -8162,150 +8183,33 @@ function renderContactDetail() {
   const head = document.getElementById('cs_detail_head');
   const body = document.getElementById('cs_detail_body');
   if (!head || !body || !DATA.contactDetail) return;
-
-  const d = DATA.contactDetail;
-  const M = d.months;
-  const N = M.length;
-  const W  = v => v == null ? '—' : v.toLocaleString();
-  const WW = v => v == null ? '—' : '₩' + v.toLocaleString();
-
-  // 행 번호 맵: rows 인덱스 → 표시 번호 (없으면 '')
-  // rows: [0]유선_AS=1, [1]모바일_ON='', [2]모바일_AS=2,
-  //       [3]게시판_ON='', [4]게시판_AS=3, [5]접수AS='', [6]자사몰=6
-  const ROW_NUM = ['1', '', '2', '', '3', '', '6'];
-
-  // 헤더
-  head.innerHTML = `
-    <tr>
-      <th rowspan="2" style="position:sticky;left:0;z-index:3;background:var(--surface);width:48px;vertical-align:middle;text-align:center">단계</th>
-      <th rowspan="2" style="position:sticky;left:48px;z-index:3;background:var(--surface);width:32px;vertical-align:middle;text-align:center">번호</th>
-      <th rowspan="2" style="position:sticky;left:80px;z-index:3;background:var(--surface);width:160px;vertical-align:middle;text-align:center">항목</th>
-      <th rowspan="2" style="position:sticky;left:240px;z-index:3;background:var(--surface);width:200px;vertical-align:middle;text-align:left">상세 내용</th>
-      <th rowspan="2" style="position:sticky;left:440px;z-index:3;background:var(--surface);width:88px;vertical-align:middle">건당 비용</th>
-      ${M.map(m=>`<th colspan="2" style="text-align:center">${m}</th>`).join('')}
-    </tr>
-    <tr>
-      ${M.map(()=>'<th style="color:var(--ink-3);font-weight:600">건수</th><th style="color:var(--ink-3);font-weight:600">금액</th>').join('')}
-    </tr>`;
-
-  body.innerHTML = '';
-
-  const mkRow = (numTd, stageTd, nameTd, descTd, unitTd, cellsTd, style='', cls='') => {
-    const tr = document.createElement('tr');
-    if (style) tr.style.cssText = style;
-    if (cls)   tr.className = cls;
-    tr.innerHTML = stageTd + numTd + nameTd + descTd + unitTd + cellsTd;
-    return tr;
-  };
-
-  d.rows.forEach((row, ri) => {
-    const num = ROW_NUM[ri] || '';
-    if (!num) return;
-    const numTd = `<td style="position:sticky;left:48px;z-index:2;background:var(--surface);text-align:center;color:var(--ink-4);font-weight:700;font-size:11px">${num}</td>`;
-
-    const ROW_BG = { 0:'rgba(144,238,144,0.22)', 2:'rgba(212,255,0,0.22)', 4:'rgba(125,155,106,0.20)', 6:'rgba(0,62,255,0.22)' };
-
-    let style = '', cls = '';
-    if (ROW_BG[ri]) {
-      style = `background:${ROW_BG[ri]}` + (row.isSub ? ';font-size:11px' : '');
-    } else if (row.isSub) {
-      style = 'background:var(--surface-2);font-size:11px';
-    } else if (row.isAS && row.name.startsWith('접수')) {
-      cls = 'is-recv-row';
-    } else if (row.isAS) {
-      cls = 'is-as-row';
-    }
-
-    const STAGE_CELL = 'text-align:center;vertical-align:middle;font-weight:700;font-size:12px;background:rgba(0,0,0,0.06)';
-    const stageTd = ri === 0
-      ? `<td rowspan="4" style="position:sticky;left:0;z-index:2;${STAGE_CELL}">상담</td>`
-      : '';
-
-    const nameTd = row.isSub
-      ? `<td style="position:sticky;left:80px;z-index:2;background:var(--surface);padding-left:16px;color:var(--ink-3);text-align:center;font-weight:600">${row.name}</td>`
-      : `<td style="position:sticky;left:80px;z-index:2;background:var(--surface);font-weight:600;text-align:center">${row.name}</td>`;
-    const descTd = `<td style="position:sticky;left:240px;z-index:2;background:var(--surface);text-align:left;color:var(--ink-2)">${row.desc}</td>`;
-    const unitTd = row.unit
-      ? `<td class="num" style="position:sticky;left:440px;z-index:2;background:var(--surface);font-weight:700">₩${row.unit.toLocaleString()}</td>`
-      : `<td style="position:sticky;left:440px;z-index:2;background:var(--surface)"></td>`;
-    const cellsTd = row.counts.map((c,i)=>
-      `<td class="num">${W(c)}</td><td class="num" style="color:var(--ink-2)">${WW(row.amounts[i])}</td>`
-    ).join('');
-
-    body.appendChild(mkRow(numTd, stageTd, nameTd, descTd, unitTd, cellsTd, style, cls));
-
-    // 게시판_AS(index 4) 다음에 상담_AS 합계(4번) 행 삽입
-    if (ri === 4) {
-      // 유선_AS[0] + 모바일_AS[2] + 게시판_AS[4] 합산
-      const sumC = Array(N).fill(0), sumA = Array(N).fill(0);
-      [0,2,4].forEach(idx => {
-        d.rows[idx].counts.forEach((v,i)  => { sumC[i] += (v||0); });
-        d.rows[idx].amounts.forEach((v,i) => { sumA[i] += (v||0); });
-      });
-      const trSum = document.createElement('tr');
-      trSum.style.cssText = 'background:var(--surface-3);font-weight:700;border-top:1px solid var(--border-strong)';
-      trSum.innerHTML =
-        `<td style="position:sticky;left:48px;z-index:2;background:var(--surface-3);text-align:center;color:var(--ink-3);font-weight:700;font-size:11px">4</td>` +
-        `<td colspan="2" style="position:sticky;left:80px;z-index:2;background:var(--surface-3);font-weight:700">AS 상담 건 합계 <span style="font-weight:400;color:var(--ink-3);font-size:10px">(1+2+3)</span></td>` +
-        `<td style="position:sticky;left:440px;z-index:2;background:var(--surface-3)"></td>` +
-        sumC.map((c,i)=>
-          `<td class="num"><b>${c.toLocaleString()}건</b></td><td class="num" style="color:var(--ink-2)"><b>${WW(sumA[i])}</b></td>`
-        ).join('');
-      body.appendChild(trSum);
-
-      // 상담_AS 합계 직후 — 접수(AS) 행 삽입 (번호 없음, 구분용)
-      const recvRow = d.rows[5];
-      const trRecv = document.createElement('tr');
-      trRecv.style.cssText = 'border-top:1px dashed var(--border);background:rgba(72,180,122,0.20)';
-      trRecv.innerHTML =
-        `<td rowspan="3" style="position:sticky;left:0;z-index:2;text-align:center;vertical-align:middle;font-weight:700;font-size:12px;background:rgba(0,0,0,0.06)">접수</td>` +
-        `<td style="position:sticky;left:48px;z-index:2;background:var(--surface);text-align:center;color:var(--ink-4);font-weight:700;font-size:11px">5</td>` +
-        `<td style="position:sticky;left:80px;z-index:2;background:var(--surface);font-weight:600;text-align:center">${recvRow.name}</td>` +
-        `<td style="position:sticky;left:240px;z-index:2;background:var(--surface);text-align:left;color:var(--ink-2)">${recvRow.desc}</td>` +
-        `<td class="num" style="position:sticky;left:440px;z-index:2;background:var(--surface);font-weight:700">₩${recvRow.unit.toLocaleString()}</td>` +
-        recvRow.counts.map((c,i)=>
-          `<td class="num">${W(c)}</td><td class="num" style="color:var(--ink-2)">${WW(recvRow.amounts[i])}</td>`
-        ).join('');
-      body.appendChild(trRecv);
-    }
-  });
-
-  // 7번 — AS 접수 건 합계 (5+6)
-  const recvC = Array(N).fill(0), recvA = Array(N).fill(0);
-  [5, 6].forEach(ri => {
-    d.rows[ri].counts.forEach((v, i)  => { recvC[i] += (v || 0); });
-    d.rows[ri].amounts.forEach((v, i) => { recvA[i] += (v || 0); });
-  });
-  const trRecvSum = document.createElement('tr');
-  trRecvSum.style.cssText = 'background:var(--surface-3);font-weight:700;border-top:1px solid var(--border-strong)';
-  trRecvSum.innerHTML =
-    `<td style="position:sticky;left:48px;z-index:2;background:var(--surface-3);text-align:center;color:var(--ink-3);font-weight:700;font-size:11px">7</td>` +
-    `<td colspan="2" style="position:sticky;left:80px;z-index:2;background:var(--surface-3);font-weight:700">AS 접수 건 합계 <span style="font-weight:400;color:var(--ink-3);font-size:10px">(5+6)</span></td>` +
-    `<td style="position:sticky;left:440px;z-index:2;background:var(--surface-3)"></td>` +
-    recvC.map((c, i) =>
-      `<td class="num"><b>${c.toLocaleString()}건</b></td><td class="num" style="color:var(--ink-2)"><b>${WW(recvA[i])}</b></td>`
-    ).join('');
-  body.appendChild(trRecvSum);
-
-  // 8번 — 종합 총합계 (4+5+6)
-  const totC = Array(N).fill(0), totA = Array(N).fill(0);
-  [0, 2, 4, 5, 6].forEach(ri => {
-    d.rows[ri].counts.forEach((v, i)  => { totC[i] += (v || 0); });
-    d.rows[ri].amounts.forEach((v, i) => { totA[i] += (v || 0); });
-  });
-  const trTot = document.createElement('tr');
-  trTot.style.cssText = 'background:rgba(0,0,0,0.06);font-weight:700;border-top:2px solid var(--border-strong)';
-  trTot.innerHTML =
-    `<td style="position:sticky;left:0;z-index:2;text-align:center;vertical-align:middle;font-weight:700;font-size:12px;background:rgba(0,0,0,0.10)">종합</td>` +
-    `<td style="position:sticky;left:48px;z-index:2;background:rgba(0,0,0,0.06);text-align:center;color:var(--ink-4);font-weight:700;font-size:11px">8</td>` +
-    `<td style="position:sticky;left:80px;z-index:2;background:rgba(0,0,0,0.06);font-weight:600;text-align:center">총합계</td>` +
-    `<td style="position:sticky;left:240px;z-index:2;background:rgba(0,0,0,0.06);text-align:left;color:var(--ink-2)">AS 상담 + AS 접수 총 합계 (4+7)</td>` +
-    `<td style="position:sticky;left:440px;z-index:2;background:rgba(0,0,0,0.06)"></td>` +
-    totC.map((c, i) =>
-      `<td class="num"><b>${c.toLocaleString()}건</b></td><td class="num" style="color:var(--ink-2)"><b>${WW(totA[i])}</b></td>`
-    ).join('');
-  body.appendChild(trTot);
-
+  const d = DATA.contactDetail, M = d.months, N = M.length;
+  const man = v => v == null ? '—' : Math.round(v / 1e4).toLocaleString() + '만';
+  const won = v => v == null ? '' : '₩' + v.toLocaleString();
+  const sumOf = arr => arr.reduce((x, y) => x + (y || 0), 0);
+  const sumRows = idx => ({ counts: M.map((_, i) => sumOf(idx.map(r => d.rows[r].counts[i]))), amounts: M.map((_, i) => sumOf(idx.map(r => d.rows[r].amounts[i]))) });
+  const COLOR = { 0: '#90EE90', 2: '#D4FF00', 4: '#7D9B6A', 5: '#48B47A', 6: '#003EFF' };
+  const items = [
+    { sec: '상담 (AS)' },
+    { no: 1, r: 0 }, { no: 2, r: 2 }, { no: 3, r: 4 },
+    { no: 4, name: 'AS 상담 합계', desc: '1 + 2 + 3', cls: 'cdt-tot', ...sumRows([0, 2, 4]) },
+    { sec: '접수 (AS)' },
+    { no: 5, r: 5 }, { no: 6, r: 6 },
+    { no: 7, name: 'AS 접수 합계', desc: '5 + 6', cls: 'cdt-tot', ...sumRows([5, 6]) },
+    { no: 8, name: '총합계', desc: 'AS 상담 + AS 접수 (4 + 7)', cls: 'cdt-tot cdt-grand', ...sumRows([0, 2, 4, 5, 6]) },
+  ];
+  const cur = i => i === N - 1 ? ' cur' : '';
+  head.innerHTML = `<tr><th class="cdt-name">항목</th><th>건당 비용</th>${M.map((m, i) => `<th class="${cur(i)}">${m}</th>`).join('')}<th class="cdt-sum">26년 누계</th></tr>`;
+  body.innerHTML = items.map(it => {
+    if (it.sec) return `<tr class="cdt-sec"><td colspan="${N + 3}">${it.sec}</td></tr>`;
+    const row = it.r != null ? d.rows[it.r] : null, o = row || it;
+    const nameTd = `<td class="cdt-name" style="--c:${COLOR[it.r] || 'transparent'}"><b><i>${it.no}</i>${o.name}</b><small>${o.desc}${row && row.type ? ` <em>· ${row.type}</em>` : ''}</small></td>`;
+    const unit = `<td class="cdt-unit">${row && row.unit ? '₩' + row.unit.toLocaleString() : ''}</td>`;
+    const cells = o.counts.map((c, i) => `<td class="${cur(i).trim()}" title="${M[i]} · ${c == null ? '-' : c.toLocaleString() + '건'} · ${won(o.amounts[i])}"><div class="n">${c == null ? '—' : c.toLocaleString()}</div><div class="a">${man(o.amounts[i])}</div></td>`).join('');
+    const tc = sumOf(o.counts), ta = sumOf(o.amounts);
+    const tot = `<td class="cdt-sum" title="26년 누계 · ${tc.toLocaleString()}건 · ${won(ta)}"><div class="n">${tc.toLocaleString()}</div><div class="a">${man(ta)}</div></td>`;
+    return `<tr class="${it.cls || ''}">${nameTd}${unit}${cells}${tot}</tr>`;
+  }).join('');
 }
 
 // ---- Contact Center Operations renders ----
