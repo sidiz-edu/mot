@@ -3770,6 +3770,8 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
         <div class="chart-box h-280"><canvas id="c_asf_rate"></canvas></div>
         <div class="asd-sub-title">'신청하기' 클릭 — 로그인 / 비로그인 <span>쌓은 막대 = 일별 클릭 · 선 = 로그인·가입, 제품 선택 수</span></div>
         <div class="chart-box h-180"><canvas id="c_asf_click"></canvas></div>
+        <div class="asd-sub-title">로그인 창 통과 — 로그인 / 가입 <span>쌓은 막대 = 일별 로그인·가입 수 · 점선 = 가입 비중 7일 평균 (오른쪽 축)</span></div>
+        <div class="chart-box h-180"><canvas id="c_asf_join"></canvas></div>
       </div>
 
       <!-- AS 신청 사유 -->
@@ -7014,7 +7016,7 @@ function renderGaFunnel() {
   const C1 = COLORS.neg, C5 = cssVar('--asr-5'), C2 = cssVar('--asr-1'), C3 = cssVar('--asr-4'), C4 = cssVar('--asr-3');
   const line = (label, data, color, extra) => Object.assign({ label, data, borderColor: color, backgroundColor: 'transparent', borderWidth: 3, tension: 0.35, pointRadius: 0, pointHoverRadius: 3, fill: false }, extra || {});
   const passDay = cN.map((x, i) => x ? Math.round(GU[i] / x * 1000) / 10 : null);
-  ['c_asf_rate', 'c_asf_click'].forEach(id => { if (CHARTS[id]) { try { CHARTS[id].destroy(); } catch (e) {} } });
+  ['c_asf_rate', 'c_asf_click', 'c_asf_join'].forEach(id => { if (CHARTS[id]) { try { CHARTS[id].destroy(); } catch (e) {} } });
   const e1 = document.getElementById('c_asf_rate');
   if (e1) {
     const sc = baseScales(true); sc.y.min = 0; sc.y.max = 110; sc.y.ticks.stepSize = 20; sc.y.ticks.callback = x => x <= 100 ? x + '%' : '';
@@ -7040,7 +7042,6 @@ function renderGaFunnel() {
       data: { labels: D, datasets: [
         { type: 'line', label: '제품 선택', data: p, borderColor: COLORS.ink, backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, pointRadius: 0, pointHoverRadius: 3, order: 0, stack: 'p' },
         { type: 'line', label: '로그인·가입', data: GU, borderColor: C1, backgroundColor: 'transparent', borderWidth: 2, borderDash: [4, 3], tension: 0.3, pointRadius: 0, pointHoverRadius: 3, order: 0, stack: 'g' },
-        { type: 'line', label: '가입', data: U, borderColor: cssVar('--asr-7'), backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, pointRadius: 0, pointHoverRadius: 3, order: 0, stack: 'u' },
         { type: 'bar', label: '클릭 (로그인)', data: cY, backgroundColor: hexToRgba(COLORS.accent, 0.75), barPercentage: 1, categoryPercentage: 0.85, order: 1, stack: 'c' },
         { type: 'bar', label: '클릭 (비로그인)', data: cN, backgroundColor: hexToRgba(COLORS.warn, 0.6), barPercentage: 1, categoryPercentage: 0.85, order: 1, stack: 'c' },
       ] },
@@ -7048,6 +7049,23 @@ function renderGaFunnel() {
         plugins: { valueLabels: { enabled: false }, legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 10, font: { size: 11 } } },
           tooltip: { callbacks: { title: it => { const i = it[0].dataIndex; return `${D[i]} · 클릭 ${c[i]} · 로그인 ${G[i]} + 가입 ${U[i]} (가입 비중 ${f0(pc(U[i], GU[i]))} · 통과율 ${f0(pc(GU[i], cN[i]))})`; },
             label: x => ` ${x.dataset.label}: ${x.parsed.y}` } } } },
+      plugins: [mk(0)] });
+  }
+  const e3 = document.getElementById('c_asf_join');
+  if (e3) {
+    const CJ = cssVar('--asr-7'), sc = baseScales(true); sc.x.stacked = true; sc.y.stacked = true; sc.y.min = 0; sc.y.max = Math.ceil(Math.max(...GU) / 10) * 10; sc.y.ticks.stepSize = 10; sc.y.ticks.callback = x => x;
+    sc.x.ticks.maxRotation = 0; sc.x.ticks.autoSkip = true; sc.x.ticks.maxTicksLimit = 10;
+    sc.y2 = { position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: Object.assign({}, sc.y.ticks, { stepSize: 25, callback: x => x + '%' }) };
+    CHARTS.c_asf_join = new Chart(e3.getContext('2d'), {
+      data: { labels: D, datasets: [
+        { type: 'line', label: '가입 비중 7일 평균', data: roll(U, GU), yAxisID: 'y2', borderColor: CJ, backgroundColor: 'transparent', borderWidth: 2, borderDash: [6, 3], tension: 0.35, pointRadius: 0, pointHoverRadius: 3, order: 0 },
+        { type: 'bar', label: '로그인', data: G, backgroundColor: hexToRgba(COLORS.ink, 0.28), barPercentage: 1, categoryPercentage: 0.85, order: 1, stack: 'j' },
+        { type: 'bar', label: '가입', data: U, backgroundColor: hexToRgba(CJ, 0.8), barPercentage: 1, categoryPercentage: 0.85, order: 1, stack: 'j' },
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' }, scales: sc,
+        plugins: { valueLabels: { enabled: false }, legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 10, font: { size: 11 } } },
+          tooltip: { callbacks: { title: it => { const i = it[0].dataIndex; return `${D[i]} · 로그인 ${G[i]} + 가입 ${U[i]} = ${GU[i]} (가입 비중 ${f0(pc(U[i], GU[i]))})`; },
+            label: x => ` ${x.dataset.label}: ${x.parsed.y == null ? '-' : x.dataset.yAxisID === 'y2' ? x.parsed.y.toFixed(1) + '%' : x.parsed.y}` } } } },
       plugins: [mk(0)] });
   }
 }
@@ -7615,8 +7633,8 @@ function renderCmpCount() {
 
 
 // ---- 개선 이벤트 공통 표시: 날짜(일별·주별) 그래프 모두 같은 번호 ①~ ----
-const EV_CHARTS = ['c_as_daily_view', 'c_asf_rate', 'c_asf_click', 'c_as_reason', 'c_product_reg'];   // c_as_daily는 자체 표시(같은 번호)
-const EV_LEGEND = ['c_asf_click', 'c_as_reason', 'c_product_reg'];
+const EV_CHARTS = ['c_as_daily_view', 'c_asf_rate', 'c_asf_click', 'c_asf_join', 'c_as_reason', 'c_product_reg'];   // c_as_daily는 자체 표시(같은 번호)
+const EV_LEGEND = ['c_asf_join', 'c_as_reason', 'c_product_reg'];
 const evDn = (m, d) => Date.UTC(2026, m - 1, d) / 864e5;
 const evList = () => ((DATA.asDaily && DATA.asDaily.events) || []).map(e => ({ ...e, t: evDn(...e.date.split('/').map(Number)) })).sort((a, b) => a.t - b.t);
 const evNoOf = k => '①②③④⑤⑥⑦⑧⑨'[k] || String(k + 1);
