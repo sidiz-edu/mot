@@ -6995,16 +6995,16 @@ function renderGaFunnel() {
   const pc = (a, b) => b ? a / b * 100 : null, f0 = x => x == null ? '-' : Math.round(x) + '%';
   const per = GA_PERIODS.map(([a, b, nm]) => {
     const i0 = D.indexOf(a), i1 = b ? D.indexOf(b) + 1 : N, n = i1 - i0, S = x => sum(x, i0, i1);
-    return { nm, range: a + '~' + (b || D[N - 1]), n, click: S(c) / n, cn: S(cN) / n, gu: S(GU) / n, pass: pc(S(GU), S(cN)), ar: S(ar) / n,
+    return { nm, range: a + '~' + (b || D[N - 1]), n, click: S(c) / n, cn: S(cN) / n, gu: S(GU) / n, g: S(G) / n, u: S(U) / n, us: pc(S(U), S(GU)), pass: pc(S(GU), S(cN)), ar: S(ar) / n,
       ap: pc(S(p), S(ar)), ps: pc(S(s), S(p)), si: pc(S(inf), S(s)), id: pc(S(d), S(inf)), pick: S(p) / n, done: S(d) / n };
   });
   const tb = document.getElementById('asf-tbl');
-  if (tb) tb.innerHTML = '<tr><th>구간</th><th>하루 클릭</th><th>비로그인 클릭</th><th>로그인·가입</th><th>로그인 창 통과율</th><th>제품 선택 화면 도착</th><th>화면→제품 선택</th><th>제품→증상</th><th>증상→정보</th><th>정보→완료</th><th>하루 완료</th></tr>'
-    + per.map(o => `<tr><td>${o.nm}<small>${o.range} · ${o.n}일</small></td><td>${o.click.toFixed(1)}</td><td>${o.cn.toFixed(1)}</td><td>${o.gu.toFixed(1)}</td><td class="hot">${f0(o.pass)}</td><td>${o.ar.toFixed(1)}</td><td class="hot">${f0(o.ap)}</td><td>${f0(o.ps)}</td><td>${f0(o.si)}</td><td>${f0(o.id)}</td><td>${o.done.toFixed(1)}</td></tr>`).join('');
+  if (tb) tb.innerHTML = '<tr><th>구간</th><th>하루 클릭</th><th>비로그인 클릭</th><th>로그인</th><th>가입</th><th>가입 비중<small>로그인·가입 중</small></th><th>로그인 창 통과율</th><th>제품 선택 화면 도착</th><th>화면→제품 선택</th><th>제품→증상</th><th>증상→정보</th><th>정보→완료</th><th>하루 완료</th></tr>'
+    + per.map(o => `<tr><td>${o.nm}<small>${o.range} · ${o.n}일</small></td><td>${o.click.toFixed(1)}</td><td>${o.cn.toFixed(1)}</td><td>${o.g.toFixed(1)}</td><td>${o.u.toFixed(1)}</td><td class="hot">${f0(o.us)}</td><td class="hot">${f0(o.pass)}</td><td>${o.ar.toFixed(1)}</td><td class="hot">${f0(o.ap)}</td><td>${f0(o.ps)}</td><td>${f0(o.si)}</td><td>${f0(o.id)}</td><td>${o.done.toFixed(1)}</td></tr>`).join('');
   const k = N - 1, w0 = Math.max(0, N - 7), W = x => sum(x, w0, N);
   const now = document.getElementById('asf-now');
   if (now) now.innerHTML = `<b>${D[k]}</b> '신청하기' 클릭 <b>${c[k]}</b> (비로그인 ${cN[k]} → 로그인·가입 ${GU[k]}) → 제품 선택 화면 ${ar[k]} → 제품 선택 <b>${p[k]}</b> → 증상 ${s[k]} → 정보 ${inf[k]} → 완료 <b>${d[k]}</b>`
-    + ` · 최근 7일(${D[w0]}~${D[k]}) 로그인 창 통과율 <b>${f0(pc(W(GU), W(cN)))}</b> (개선 전 ${f0(per[0].pass)}) · 화면→제품 선택 <b>${f0(pc(W(p), W(ar)))}</b> (개선 전 ${f0(per[0].ap)})`;
+    + ` · 최근 7일(${D[w0]}~${D[k]}) 로그인 창 통과율 <b>${f0(pc(W(GU), W(cN)))}</b> (개선 전 ${f0(per[0].pass)}) · 가입 비중 <b>${f0(pc(W(U), W(GU)))}</b> (개선 전 ${f0(per[0].us)}) · 화면→제품 선택 <b>${f0(pc(W(p), W(ar)))}</b> (개선 전 ${f0(per[0].ap)})`;
   const roll = (num, den) => num.map((_, i) => { const a = Math.max(0, i - 3), b = Math.min(N, i + 4), dn = sum(den, a, b); return dn ? Math.round(sum(num, a, b) / dn * 1000) / 10 : null; });
   const wk = D.map((x, i) => { const [m, dd] = x.split('/').map(Number), y = new Date(2026, m - 1, dd).getDay(); return y === 0 || y === 6 ? i : -1; }).filter(i => i >= 0);
   const mk = (num) => ({ id: 'asfMk' + num,
@@ -7022,6 +7022,7 @@ function renderGaFunnel() {
     CHARTS.c_asf_rate = new Chart(e1.getContext('2d'), { type: 'line',
       data: { labels: D, datasets: [
         line('로그인 창 통과', roll(GU, cN), C1), line('화면→제품 선택', roll(p, ar), C5), line('제품→증상', roll(s, p), C2), line('증상→고객 정보', roll(inf, s), C3), line('고객 정보→완료', roll(d, inf), C4),
+        line('가입 비중 (로그인·가입 중)', roll(U, GU), cssVar('--asr-7'), { borderDash: [6, 3] }),
         line('로그인 창 통과 일별', passDay, hexToRgba(C1, 0.35), { borderWidth: 1, tension: 0.2 }),
       ] },
       options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' }, layout: { padding: { top: 6 } }, scales: sc,
@@ -7039,12 +7040,13 @@ function renderGaFunnel() {
       data: { labels: D, datasets: [
         { type: 'line', label: '제품 선택', data: p, borderColor: COLORS.ink, backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, pointRadius: 0, pointHoverRadius: 3, order: 0, stack: 'p' },
         { type: 'line', label: '로그인·가입', data: GU, borderColor: C1, backgroundColor: 'transparent', borderWidth: 2, borderDash: [4, 3], tension: 0.3, pointRadius: 0, pointHoverRadius: 3, order: 0, stack: 'g' },
+        { type: 'line', label: '가입', data: U, borderColor: cssVar('--asr-7'), backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, pointRadius: 0, pointHoverRadius: 3, order: 0, stack: 'u' },
         { type: 'bar', label: '클릭 (로그인)', data: cY, backgroundColor: hexToRgba(COLORS.accent, 0.75), barPercentage: 1, categoryPercentage: 0.85, order: 1, stack: 'c' },
         { type: 'bar', label: '클릭 (비로그인)', data: cN, backgroundColor: hexToRgba(COLORS.warn, 0.6), barPercentage: 1, categoryPercentage: 0.85, order: 1, stack: 'c' },
       ] },
       options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' }, scales: sc,
         plugins: { valueLabels: { enabled: false }, legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 10, font: { size: 11 } } },
-          tooltip: { callbacks: { title: it => { const i = it[0].dataIndex; return `${D[i]} · 클릭 ${c[i]} · 로그인 ${G[i]} + 가입 ${U[i]} (통과율 ${f0(pc(GU[i], cN[i]))})`; },
+          tooltip: { callbacks: { title: it => { const i = it[0].dataIndex; return `${D[i]} · 클릭 ${c[i]} · 로그인 ${G[i]} + 가입 ${U[i]} (가입 비중 ${f0(pc(U[i], GU[i]))} · 통과율 ${f0(pc(GU[i], cN[i]))})`; },
             label: x => ` ${x.dataset.label}: ${x.parsed.y}` } } } },
       plugins: [mk(0)] });
   }
