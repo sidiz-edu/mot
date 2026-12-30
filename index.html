@@ -3695,7 +3695,7 @@ AS 현황 시트(1. 현황_AS, 2. 현황_AS_서울경인)와 MOT 대시보드에
           <div class="card-head">
             <div>
               <div class="card-title">정품등록 건수<span class="src src-looker" title="Looker Studio 정품등록 완료 · 일별 / 주별(월~일)">Looker</span></div>
-              <div class="card-sub">정품등록 완료 건수 · 일별 = 막대 + 굵은 선(7일 평균), 빨간 세로줄 = 주말(토·일) · 노란 음영 = 정품등록 카드 시범운영 (서울·경인, 시공기사님 전달, 9/16~10월 중순 · 10,000장) · 보라 점선 = 12/18 정품등록 시리얼 입력 방식 변경</div>
+              <div class="card-sub">정품등록 완료 건수 · 일별 = 막대 + 굵은 선(7일 평균), 빨간 세로줄 = 주말(토·일) · 노란 음영 = 정품등록 카드 시범운영 (서울·경인, 시공기사님 전달, 9/16~10월 중순 · 10,000장) · 점선 ①~⑤ = 개선 내용 (그래프 아래 목록)</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
               <div class="seg" id="pr-mode" role="tablist" aria-label="정품등록 보기 단위">
@@ -6945,11 +6945,6 @@ function renderAsDaily() {
       afterDatasetsDraw(chart) {
         const { ctx: c, chartArea: a, scales: { x, y } } = chart;
         c.save();
-        evs.forEach(e => {
-          const px = x.getPixelForValue(e.i);
-          c.strokeStyle = hexToRgba(COLORS.ink, 0.25); c.setLineDash([4, 3]); c.lineWidth = 1;
-          c.beginPath(); c.moveTo(px, a.top); c.lineTo(px, a.bottom); c.stroke(); c.setLineDash([]);
-        });
         c.font = '600 10px Pretendard Variable, Pretendard, sans-serif'; c.textBaseline = 'bottom';
         A.dates.forEach((d, i) => {
           const last = i === A.dates.length - 1;
@@ -7011,16 +7006,11 @@ function renderGaFunnel() {
   if (now) now.innerHTML = `<b>${D[k]}</b> '신청하기' 클릭 <b>${c[k]}</b> (비로그인 ${cN[k]} → 로그인·가입 ${GU[k]}) → 제품 선택 화면 ${ar[k]} → 제품 선택 <b>${p[k]}</b> → 증상 ${s[k]} → 정보 ${inf[k]} → 완료 <b>${d[k]}</b>`
     + ` · 최근 7일(${D[w0]}~${D[k]}) 로그인 창 통과율 <b>${f0(pc(W(GU), W(cN)))}</b> (개선 전 ${f0(per[0].pass)}) · 화면→제품 선택 <b>${f0(pc(W(p), W(ar)))}</b> (개선 전 ${f0(per[0].ap)})`;
   const roll = (num, den) => num.map((_, i) => { const a = Math.max(0, i - 3), b = Math.min(N, i + 4), dn = sum(den, a, b); return dn ? Math.round(sum(num, a, b) / dn * 1000) / 10 : null; });
-  const evs = ((DATA.asDaily && DATA.asDaily.events) || []).map(e => ({ i: D.indexOf(e.date), date: e.date })).filter(e => e.i >= 0).sort((a, b) => a.i - b.i);
   const wk = D.map((x, i) => { const [m, dd] = x.split('/').map(Number), y = new Date(2026, m - 1, dd).getDay(); return y === 0 || y === 6 ? i : -1; }).filter(i => i >= 0);
   const mk = (num) => ({ id: 'asfMk' + num,
     beforeDatasetsDraw(ch) { const { ctx: g, chartArea: a, scales: { x } } = ch; g.save(); g.strokeStyle = 'rgba(220, 38, 38, 0.22)'; g.lineWidth = 1;
       wk.forEach(i => { const px = x.getPixelForValue(i); g.beginPath(); g.moveTo(px, a.top); g.lineTo(px, a.bottom); g.stroke(); }); g.restore(); },
-    afterDatasetsDraw(ch) { const { ctx: g, chartArea: a, scales: { x } } = ch; g.save();
-      evs.forEach((e, j) => { const px = x.getPixelForValue(e.i); g.strokeStyle = hexToRgba(COLORS.ink, 0.3); g.setLineDash([4, 3]); g.lineWidth = 1;
-        g.beginPath(); g.moveTo(px, a.top); g.lineTo(px, a.bottom); g.stroke(); g.setLineDash([]);
-        if (num) { g.fillStyle = COLORS.ink3; g.font = '600 10px Pretendard Variable, Pretendard, sans-serif'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText(e.date, px + 3, a.top + 12 * (j % 2)); } });
-      g.restore(); } });
+  });
   const C1 = COLORS.neg, C5 = cssVar('--asr-5'), C2 = cssVar('--asr-1'), C3 = cssVar('--asr-4'), C4 = cssVar('--asr-3');
   const line = (label, data, color, extra) => Object.assign({ label, data, borderColor: color, backgroundColor: 'transparent', borderWidth: 3, tension: 0.35, pointRadius: 0, pointHoverRadius: 3, fill: false }, extra || {});
   const passDay = cN.map((x, i) => x ? Math.round(GU[i] / x * 1000) / 10 : null);
@@ -7062,7 +7052,6 @@ function renderGaFunnel() {
 
 // ---- 12월 새 증상 선택지 ----
 const ASR_NEW_FROM = '11/30';
-const ASR_EXTRA_EVENTS = [{ week: '11/30', label: '12/5 선택지 추가' }];   // 주별 그래프 점선 (10/28 개선은 DATA.asReason.event)
 const ASR_NEW_MONTH = 'M12';   // 새 선택지가 처음 있는 달 (그 전 달은 '—')   // 새 선택지가 처음 보인 주 (12/3 화면 반영)
 const ASR_NEW_PART = {          // ERP 공통코드 등록안의 상위 부위
   '꺾인 채 고정·각도 조절 안 됨': '헤드레스트', '흔들림·고정 안 됨(밀림)': '팔걸이·암패드',
@@ -7130,7 +7119,7 @@ function renderAsReason() {
   const el = document.getElementById('c_as_reason');
   if (el) {
     if (CHARTS.c_as_reason) { try { CHARTS.c_as_reason.destroy(); } catch (e) {} }
-    const evList = [R.event].concat(ASR_EXTRA_EVENTS).map(e => ({ i: W.start.indexOf(e.week), label: e.label })).filter(e => e.i >= 1);
+    const evList = [];   // 개선 이벤트는 공통 표시(evAll)
     const marker = {
       id: 'asrMarker',
       afterDatasetsDraw(chart) {
@@ -7169,7 +7158,7 @@ function renderAsReason() {
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { intersect: false, mode: 'index' },
-        layout: { padding: { top: 31 } },
+        layout: { padding: { top: 43 } },
         scales,
         plugins: {
           valueLabels: { enabled: false },
@@ -7623,13 +7612,59 @@ function renderCmpCount() {
 }
 
 
+// ---- 개선 이벤트 공통 표시: 날짜(일별·주별) 그래프 모두 같은 번호 ①~ ----
+const EV_CHARTS = ['c_as_daily_view', 'c_asf_rate', 'c_asf_click', 'c_as_reason', 'c_product_reg'];   // c_as_daily는 자체 표시(같은 번호)
+const EV_LEGEND = ['c_asf_click', 'c_as_reason', 'c_product_reg'];
+const evDn = (m, d) => Date.UTC(2026, m - 1, d) / 864e5;
+const evList = () => ((DATA.asDaily && DATA.asDaily.events) || []).map(e => ({ ...e, t: evDn(...e.date.split('/').map(Number)) })).sort((a, b) => a.t - b.t);
+const evNoOf = k => '①②③④⑤⑥⑦⑧⑨'[k] || String(k + 1);
+function evIdxOf(labels, t) {             // 'M/D'(일별·주 시작) 또는 'M.D~M.D'(주) 라벨에서 t가 든 칸
+  const sp = labels.map(l => { const n = (String(l).match(/\d+/g) || []).map(Number); return n.length >= 4 ? [evDn(n[0], n[1]), evDn(n[2], n[3])] : n.length === 2 && /\//.test(l) ? [evDn(n[0], n[1]), null] : null; });
+  return sp.findIndex((s, i) => {
+    if (!s) return false;
+    const nx = sp[i + 1], end = s[1] != null ? s[1] : nx && nx[0] > s[0] ? nx[0] - 1 : sp[i - 1] && s[0] - sp[i - 1][0] >= 7 ? s[0] + 6 : s[0];
+    return s[0] <= t && t <= end;
+  });
+}
+Chart.register({
+  id: 'evAll',
+  afterDatasetsDraw(ch) {
+    if (!EV_CHARTS.includes(ch.canvas.id) || !ch.scales.x) return;
+    const { ctx: g, chartArea: a, scales: { x } } = ch, L = ch.data.labels || [];
+    const padTop = ((ch.options.layout || {}).padding || {}).top || 0, above = padTop >= 24;      // 위 여백이 있으면 글자를 그래프 위에
+    g.save(); g.font = '700 10px Pretendard Variable, Pretendard, sans-serif';
+    const boxes = [], nRow = above ? Math.floor((padTop - 5) / 12) : 3;          // 줄마다 놓인 글자 칸 — 겹치면 다음 줄
+    evList().forEach((e, k) => {
+      const i = evIdxOf(L, e.t); if (i < 0) return;
+      const px = x.getPixelForValue(i), txt = evNoOf(k) + ' ' + e.date, w = g.measureText(txt).width;
+      const right = px + w + 6 > a.right, x0 = right ? px - w - 6 : px, x1 = right ? px : px + w + 6;
+      let row = 0; while (row < nRow - 1 && (boxes[row] || []).some(([p0, p1]) => x0 < p1 + 2 && x1 > p0 - 2)) row++;
+      (boxes[row] = boxes[row] || []).push([x0, x1]);
+      const ty = above ? a.top - 3 - row * 12 : a.top + row * 12;
+      g.strokeStyle = hexToRgba(COLORS.ink, 0.45); g.setLineDash([4, 3]); g.lineWidth = 1;
+      g.beginPath(); g.moveTo(px, above ? ty - 9 : a.top); g.lineTo(px, a.bottom); g.stroke(); g.setLineDash([]);
+      g.textAlign = right ? 'right' : 'left'; g.textBaseline = above ? 'bottom' : 'top';
+      g.fillStyle = COLORS.surface; g.fillRect(right ? px - w - 4 : px + 2, above ? ty - 11 : ty, w + 2, 11);
+      g.fillStyle = COLORS.ink2; g.fillText(txt, px + (right ? -3 : 3), ty);
+    });
+    g.restore();
+  }
+});
+function evLegends() {
+  const html = '<span style="color:var(--ink-3)">개선 내용</span>' + evList().map((e, k) => `<span><b>${evNoOf(k)} ${e.date}</b>${e.label}</span>`).join('');
+  EV_LEGEND.forEach(id => {
+    const cv = document.getElementById(id), box = cv && cv.closest('.chart-box'); if (!box) return;
+    let el = box.nextElementSibling;
+    if (!el || !el.classList.contains('ev-leg')) { el = document.createElement('div'); el.className = 'asd-evs ev-leg'; box.after(el); }
+    el.innerHTML = html;
+  });
+}
+
 // ---- 주별 정품등록 건수: 정품등록 카드 시범운영 기간 표시 ----
 const PROD_REG_EVENTS = [
   { from: [9, 16], to: [10, 15], label: '정품등록 카드 시범운영 (서울·경인 · 9/16~10월 중순)' },   // 노정빈 '정품등록 카드 서울·경인 시범운영 리뷰'
 ];
-const PROD_REG_LINES = [
-  { date: [12, 18], label: '시리얼 입력 방식 변경' },
-];
+const PROD_REG_LINES = [];   // 개선 이벤트는 공통 표시(evAll)
 function prodRegMarks(daily) {
   const md = (m, d) => m * 100 + d;
   if (daily) {
@@ -7858,6 +7893,7 @@ function renderSec2() {
   renderGaFunnel();
   renderAsReason();
   renderProdReg();
+  evLegends();
   fjInitMetrics();
   renderFunnelDrop();
   renderCmpCount();
